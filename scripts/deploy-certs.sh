@@ -85,4 +85,17 @@ else
   echo "  ⚠ Skipping Synology (not configured)"
 fi
 
+# --- Tokyo Caddy via SSH ---
+TOKYO_HOST="${TOKYO_HOST:-192.168.1.10}"
+echo "  Deploying to Tokyo Caddy..."
+scp "$CERT_DIR/fullchain.pem" "$CERT_DIR/privkey.pem" "hammer@$TOKYO_HOST:/tmp/" && \
+ssh "hammer@$TOKYO_HOST" "
+  sudo cp /tmp/fullchain.pem /etc/caddy/certs/fullchain.pem && \
+  sudo cp /tmp/privkey.pem /etc/caddy/certs/privkey.pem && \
+  sudo chown caddy:caddy /etc/caddy/certs/*.pem && \
+  sudo chmod 640 /etc/caddy/certs/*.pem && \
+  sudo systemctl reload caddy && \
+  rm /tmp/fullchain.pem /tmp/privkey.pem
+" && echo "  ✓ Tokyo Caddy cert deployed" || echo "  ✗ Tokyo Caddy deploy failed"
+
 echo "$(date): Done."
