@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly tier-1 container updates (Sundays, mid-day Central)
+
+[Timer]
+# Tokyo's clock is UTC: Sun 17:00 UTC = 11:00 CST / 12:00 CDT, a quiet daytime hour
+OnCalendar=Sun 17:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
