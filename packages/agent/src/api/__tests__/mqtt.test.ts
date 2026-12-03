@@ -37,6 +37,21 @@ describe("GET /mqtt/dashboard-credentials", () => {
     expect((await onlyPass.request("/mqtt/dashboard-credentials")).status).toBe(404);
   });
 
+  test("serves the dashboard's own same-origin request", async () => {
+    const router = createMqttRouter({ DASHBOARD_MQTT_USER: "dashboard", DASHBOARD_MQTT_PASSWORD: "s3cret" });
+    const res = await router.request("/mqtt/dashboard-credentials", { headers: { "Sec-Fetch-Site": "same-origin" } });
+    expect(res.status).toBe(200);
+  });
+
+  test("refuses a request a browser marks cross-site, without leaking the secret", async () => {
+    const router = createMqttRouter({ DASHBOARD_MQTT_USER: "dashboard", DASHBOARD_MQTT_PASSWORD: "s3cret" });
+    for (const site of ["cross-site", "same-site"]) {
+      const res = await router.request("/mqtt/dashboard-credentials", { headers: { "Sec-Fetch-Site": site } });
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain("s3cret");
+    }
+  });
+
   test("never echoes the password for a not-configured response", async () => {
     const router = createMqttRouter({ DASHBOARD_MQTT_PASSWORD: "s3cret" });
     const body = await (await router.request("/mqtt/dashboard-credentials")).text();

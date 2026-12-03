@@ -20,6 +20,16 @@ export function createMqttRouter(env: DashboardMqttEnv = process.env) {
 
   router.get("/mqtt/dashboard-credentials", (c) => {
     c.header("Cache-Control", "no-store");
+
+    // The API allows cross-origin reads (cors() is open app-wide), so without this a web page
+    // the user merely visits could fetch these credentials from the LAN. Browsers label every
+    // request with Sec-Fetch-Site; refuse anything that is not the dashboard itself. Requests
+    // without the header (curl, server-side proxies) are not browsers and are allowed.
+    const site = c.req.header("Sec-Fetch-Site");
+    if (site && site !== "same-origin" && site !== "none") {
+      return c.json({ error: "forbidden" }, 403);
+    }
+
     const username = env.DASHBOARD_MQTT_USER;
     const password = env.DASHBOARD_MQTT_PASSWORD;
     if (!username || !password) {
