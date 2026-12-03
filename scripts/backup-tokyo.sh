@@ -49,6 +49,11 @@ fi
 
 mkdir -p "$BACKUP_DIR"
 
+# The backup contains .env files and service configs (API keys, broker passwords) and rsync -a
+# keeps their original modes. Keep the backup tree owner-only so other users of the shared NAS
+# folder cannot traverse into it; 0700 on the directories blocks access to everything beneath.
+chmod 700 "$BACKUP_ROOT" "$BACKUP_DIR"
+
 # ── /opt/docker — arr service configs and databases ───────────────────────
 # Excludes large/reconstructable dirs: transcoding cache, logs, crash reports
 
