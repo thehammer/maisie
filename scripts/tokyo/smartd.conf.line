@@ -1,0 +1,2 @@
+# Monitor the boot disk: health, attribute changes, temperature; short self-test daily 02:00, long weekly Sat 03:00
+/dev/sda -a -o on -S on -s (S/../.././02|L/../../6/03) -W 4,45,55 -m root -M exec /usr/local/bin/tokyo-notify

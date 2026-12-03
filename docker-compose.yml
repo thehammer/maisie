@@ -7,6 +7,8 @@ services:
       - "9002:9002"
     volumes:
       - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./config/mosquitto.passwd:/mosquitto/config/passwd:ro
+      - ./config/mosquitto.acl:/mosquitto/config/acl:ro
       - mosquitto-data:/mosquitto/data
     restart: unless-stopped
 
@@ -16,7 +18,7 @@ services:
       - "3001:3001"
     env_file: .env
     environment:
-      - MQTT_URL=mqtt://mosquitto:1883
+      - MQTT_URL=mqtt://maisie:${MQTT_PASSWORD}@mosquitto:1883
       - DB_PATH=/app/data/maisie.db
       - GO2RTC_URL=http://${LAN_IP:-192.168.1.200}:1984
       - SYNTHETIC_HDHR_URL=http://synthetic-hdhr:5004

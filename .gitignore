@@ -17,3 +17,6 @@ config/wired-devices.json
 .claude/
 .claire/
 data/
+
+# Mosquitto password hashes live only on the host; create with mosquitto_passwd
+config/mosquitto.passwd

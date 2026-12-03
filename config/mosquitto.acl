@@ -1,0 +1,27 @@
+# Mosquitto access control. Once an acl_file is set, any account without an entry here
+# is denied everything, so every account in mosquitto.passwd needs a block.
+
+# The agent: full access (publishes events, runs the plugins), as it had before this file existed.
+user maisie
+topic readwrite #
+topic read $SYS/#
+
+# The dashboard (browser): READ-ONLY, and only the topics it uses as "something changed,
+# refetch now" nudges (keep in sync with MQTT_TOPICS in packages/dashboard/src/App.tsx).
+# It never publishes. Its credentials are served to the page by the agent at runtime
+# (GET /api/mqtt/dashboard-credentials) from DASHBOARD_MQTT_USER / DASHBOARD_MQTT_PASSWORD.
+user dashboard
+topic read home/system/agent/heartbeat
+topic read home/network/devices/new
+topic read home/network/devices/missing
+topic read home/media/plex/now_playing
+topic read home/media/plex/new
+topic read home/media/sonarr/downloaded
+topic read home/media/sonarr/grabbed
+topic read home/media/radarr/downloaded
+topic read home/media/radarr/grabbed
+topic read home/nas/health
+topic read home/smarthome/state
+topic read home/printer/status
+topic read home/system/nightly/status
+topic read home/entity/+/invalidated

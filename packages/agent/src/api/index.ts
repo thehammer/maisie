@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Services } from "./types";
 import { createHealthRouter } from "./health";
+import { createMqttRouter } from "./mqtt";
 import { createDevicesRouter } from "./devices";
 import { createNetworkRouter } from "./network";
 import { createNasRouter } from "./nas";
@@ -83,6 +84,7 @@ export function createApi(services: Services, agent?: Agent, plugins: MaisiePlug
   app.route("/api", evalRouter);
 
   app.route("/api", createHealthRouter(services));
+  app.route("/api", createMqttRouter());
   app.route("/api", createServicesRouter(services));
   app.route("/api", createViewsRouter(services));
   app.route("/api", createDevicesRouter(services));

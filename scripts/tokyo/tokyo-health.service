@@ -1,0 +1,10 @@
+[Unit]
+Description=Tokyo health watchdog
+After=docker.service remote-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tokyo-health
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=240

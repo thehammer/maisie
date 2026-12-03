@@ -1,0 +1,68 @@
+# tokyo.1368bayoupathcourt.net — path-based proxy for all arr services
+tokyo.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+
+	handle /sonarr* {
+		reverse_proxy localhost:8989
+	}
+	handle /radarr* {
+		reverse_proxy localhost:7878
+	}
+	handle /prowlarr* {
+		reverse_proxy localhost:9696
+	}
+	handle /transmission* {
+		reverse_proxy localhost:9091
+	}
+	handle /bazarr* {
+		reverse_proxy localhost:6767
+	}
+	handle /readarr* {
+		reverse_proxy localhost:8787
+	}
+	handle /mylar* {
+		reverse_proxy localhost:8090
+	}
+	handle /overseerr* {
+		reverse_proxy localhost:5055
+	}
+	handle /lidarr* {
+		reverse_proxy localhost:8686
+	}
+	handle /codex* {
+		reverse_proxy localhost:9810
+	}
+	handle /adguard* {
+		reverse_proxy localhost:3381
+	}
+}
+
+# Maisie dashboard
+maisie.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+	reverse_proxy localhost:3001
+}
+
+# Plex
+plex.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+	reverse_proxy localhost:32400
+}
+
+# Calibre desktop
+calibre.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+	reverse_proxy localhost:8080
+}
+
+# Calibre-Web / books
+books.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+	reverse_proxy localhost:8083
+}
+
+# Audiobooks (AudioBookshelf)
+audiobooks.1368bayoupathcourt.net {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/privkey.pem
+	reverse_proxy localhost:13378
+}
