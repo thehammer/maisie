@@ -23,6 +23,14 @@ export interface FfmpegStreamOptions {
   audio?: { target: SrtpTarget; sampleRateKHz: number; packetTimeMs: number; bitrateKbps: number; channels: number }
 }
 
+/*
+ * Audio RTP packet size. Without a limit ffmpeg's rtp muxer uses 1472 bytes and packs ~0.35 s of AAC-ELD into every
+ * packet (measured: 54 packets of ~1.2 KB in 20 s instead of ~1000 of ~90 B). HomeKit expects one or two audio frames per
+ * packet, cannot play the aggregated form, and a live view then stalls on audio until iOS gives up and restarts it every
+ * ~30 s. 188 bytes is what the Homebridge camera pipelines use for the same reason.
+ */
+const AUDIO_PKT_SIZE = 188
+
 function srtpOutput(target: SrtpTarget, mtu?: number): string[] {
   const params = Buffer.concat([target.srtp.key, target.srtp.salt]).toString('base64')
   const query = `rtcpport=${target.port}${mtu !== undefined ? `&pkt_size=${mtu}` : ''}`
@@ -78,7 +86,7 @@ export function buildFfmpegArgs(opts: FfmpegStreamOptions): string[] {
       '-b:a', `${audio.bitrateKbps}k`,
       '-ac', String(audio.channels),
       '-bufsize', `${audio.bitrateKbps * 2}k`,
-      ...srtpOutput(audio.target),
+      ...srtpOutput(audio.target, AUDIO_PKT_SIZE),
     )
   }
   return args

@@ -193,3 +193,20 @@ describe('buildFfmpegArgs SSRC range', () => {
     assert.ok(hasFlagValue(args, '-ssrc', '2222'))
   })
 })
+
+describe('buildFfmpegArgs RTP packet sizes', () => {
+  const args = build(copyPlan)
+  const urls = args.filter((a) => a.startsWith('srtp://'))
+
+  it('caps audio RTP packets at 188 bytes so HomeKit gets one or two frames per packet', () => {
+    const audioUrl = urls.find((u) => u.includes(`:${audioTarget.port}?`))
+    assert.ok(audioUrl, 'audio SRTP url present')
+    assert.match(audioUrl!, /[?&]pkt_size=188(&|$)/)
+  })
+
+  it('still uses the negotiated MTU for video packets', () => {
+    const videoUrl = urls.find((u) => u.includes(`:${videoTarget.port}?`))
+    assert.ok(videoUrl, 'video SRTP url present')
+    assert.match(videoUrl!, /[?&]pkt_size=1316(&|$)/)
+  })
+})
