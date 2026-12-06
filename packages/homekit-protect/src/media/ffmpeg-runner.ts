@@ -53,7 +53,7 @@ export function createFfmpegRunner(opts: FfmpegRunnerOptions): FfmpegRunner {
         exited = true
         clearTimeout(lifetimeTimer)
         clearTimeout(killTimer)
-        hooks.onExit({ code, signal, stderrTail: (stderrTail + extra).trim() })
+        hooks.onExit({ code, signal, stderrTail: redactUrls((stderrTail + extra).trim()) })
       }
 
       child.stderr?.on('data', (chunk: Buffer) => {
@@ -74,4 +74,9 @@ export function createFfmpegRunner(opts: FfmpegRunnerOptions): FfmpegRunner {
       return { pid: child.pid, stop }
     },
   }
+}
+
+/** ffmpeg echoes its input URL on errors; the RTSP alias in it grants access to the live stream, so it never reaches the logs. */
+function redactUrls(text: string): string {
+  return text.replace(/rtsps?:\/\/\S+/g, 'rtsps://<redacted>')
 }
