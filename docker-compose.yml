@@ -95,6 +95,22 @@ services:
       - synthetic-hdhr
     restart: unless-stopped
 
+  homekit-protect:
+    build:
+      context: ./packages/homekit-protect
+    # Host network: HAP's mDNS (ciao) advertisement and the iPhone/Apple TV connect to this host's LAN IP directly.
+    network_mode: host
+    env_file: .env
+    volumes:
+      - homekit-protect-data:/data
+      - ./config/homekit-protect.json:/config/homekit-protect.json:ro
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: "3.0"
+    tmpfs:
+      - /tmp:size=256m
+    restart: unless-stopped
+
   audiobookshelf:
     image: ghcr.io/advplyr/audiobookshelf:latest
     ports:
@@ -107,5 +123,6 @@ services:
 
 volumes:
   mosquitto-data:
+  homekit-protect-data:
   audiobookshelf-config:
   audiobookshelf-metadata:

@@ -8,7 +8,7 @@
     "dashboard": "bun run --filter @maisie/dashboard dev",
     "test": "bun run --filter '*' test",
     "lint": "bun run --filter '*' lint",
-    "typecheck": "bun x tsc --noEmit -p packages/agent/tsconfig.json && bun x tsc --noEmit -p packages/dashboard/tsconfig.json",
+    "typecheck": "bun x tsc --noEmit -p packages/agent/tsconfig.json && bun x tsc --noEmit -p packages/dashboard/tsconfig.json && bun x tsc --noEmit -p packages/homekit-protect/tsconfig.json",
     "build": "bun run --filter '*' build"
   },
   "dependencies": {
