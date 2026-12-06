@@ -167,3 +167,29 @@ describe('buildFfmpegArgs', () => {
     for (const a of build(transcodePlan)) assert.equal(typeof a, 'string')
   })
 })
+
+describe('buildFfmpegArgs SSRC range', () => {
+  // iOS picks the SSRC as an unsigned 32-bit number; ffmpeg's rtp muxer rejects anything above 2147483647.
+  const bigSsrc = 4125238403
+
+  it('passes an SSRC above the signed 32-bit range as the equivalent signed value', () => {
+    const args = buildFfmpegArgs({
+      input: INPUT,
+      plan: copyPlan,
+      video: { ...video, target: { ...videoTarget, ssrc: bigSsrc } },
+      audio: { ...audio, target: { ...audioTarget, ssrc: bigSsrc } },
+    })
+    const values = valuesAfter(args, '-ssrc').map(Number)
+    assert.equal(values.length, 2)
+    for (const v of values) {
+      assert.ok(v >= -2147483648 && v <= 2147483647, `ffmpeg would reject ${v}`)
+      assert.equal(v >>> 0, bigSsrc, 'the same 32 bits must reach the RTP header')
+    }
+  })
+
+  it('leaves an SSRC already in range unchanged', () => {
+    const args = build(copyPlan)
+    assert.ok(hasFlagValue(args, '-ssrc', '1111'))
+    assert.ok(hasFlagValue(args, '-ssrc', '2222'))
+  })
+})

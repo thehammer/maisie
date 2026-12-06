@@ -28,7 +28,9 @@ function srtpOutput(target: SrtpTarget, mtu?: number): string[] {
   const query = `rtcpport=${target.port}${mtu !== undefined ? `&pkt_size=${mtu}` : ''}`
   return [
     '-payload_type', String(target.payloadType),
-    '-ssrc', String(target.ssrc),
+    // HomeKit hands us an unsigned 32-bit SSRC (e.g. 4125238403) but ffmpeg's rtp muxer only accepts a signed
+    // 32-bit int. `| 0` reinterprets the same 32 bits as signed, so the RTP header still carries the exact value.
+    '-ssrc', String(target.ssrc | 0),
     '-f', 'rtp',
     '-srtp_out_suite', 'AES_CM_128_HMAC_SHA1_80',
     '-srtp_out_params', params,
