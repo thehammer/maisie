@@ -1,3 +1,1 @@
-{
-  "enabledDevices": ["Loft"]
-}
+{ "maxTranscodes": 2 }

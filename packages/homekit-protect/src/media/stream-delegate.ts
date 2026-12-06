@@ -19,6 +19,7 @@ import type { StreamPlan } from './channel-select.ts'
 import { buildFfmpegArgs } from './ffmpeg-args.ts'
 import type { FfmpegProcess, FfmpegRunner } from './ffmpeg-runner.ts'
 import type { PortAllocator } from './ports.ts'
+import { fetchSnapshot } from './snapshot.ts'
 
 /** B6: hard cap on concurrent CPU transcodes, shared by every camera. */
 export class TranscodeBudget {
@@ -98,7 +99,7 @@ export class ProtectStreamingDelegate implements CameraStreamingDelegate {
   handleSnapshotRequest(request: SnapshotRequest, callback: SnapshotRequestCallback): void {
     const camera = this.#deps.camera()
     this.#deps.snapshots
-      .get(camera.id, () => this.#deps.source.snapshot(camera.id, request.width, request.height))
+      .get(camera.id, () => fetchSnapshot(this.#deps, camera, request.width, request.height))
       .then((jpeg) => callback(undefined, jpeg))
       .catch((err: unknown) => {
         this.#log.warn(`${camera.name}: snapshot failed: ${errorMessage(err)}`)
