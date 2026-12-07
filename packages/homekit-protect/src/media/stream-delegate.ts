@@ -214,7 +214,9 @@ export class ProtectStreamingDelegate implements CameraStreamingDelegate {
       requestedWidth,
       transcodeAvailable,
       ...(this.#deps.options?.maxWidth !== undefined && { maxWidth: this.#deps.options.maxWidth }),
-      ...(this.#deps.options?.forceTranscode !== undefined && { forceTranscode: this.#deps.options.forceTranscode }),
+      // Reference default: always re-encode to exactly what HomeKit asked for. Copying the camera's own stream is opt-in
+      // per camera with `forceTranscode: false`; it has not played reliably on iOS (see the wedge 2 hardware findings).
+      forceTranscode: this.#deps.options?.forceTranscode ?? true,
     })
   }
 
@@ -254,7 +256,8 @@ function sessionFfmpegArgs(input: string, plan: StreamPlan, prepared: PreparedSe
       target: {
         address: prepared.address,
         port: prepared.videoPort,
-        ssrc: request.video.ssrc || prepared.videoSsrc,
+        // Like the reference pipeline, send the SSRC we announced in the setup answer (iOS picks its own and works either way).
+        ssrc: prepared.videoSsrc,
         payloadType: request.video.pt,
         srtp: prepared.videoSrtp,
       },
@@ -263,13 +266,16 @@ function sessionFfmpegArgs(input: string, plan: StreamPlan, prepared: PreparedSe
       fps: request.video.fps,
       maxBitrateKbps: request.video.max_bit_rate,
       mtu: request.video.mtu,
+      profile: request.video.profile,
+      level: request.video.level,
+      inputFps: plan.channel.fps,
     },
     ...(request.audio.codec === AudioStreamingCodecType.AAC_ELD && {
       audio: {
         target: {
           address: prepared.address,
           port: prepared.audioPort,
-          ssrc: request.audio.ssrc || prepared.audioSsrc,
+          ssrc: prepared.audioSsrc,
           payloadType: request.audio.pt,
           srtp: prepared.audioSrtp,
         },

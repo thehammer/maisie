@@ -54,11 +54,11 @@ describe('loadConfig', () => {
     assert.equal(config.homekit.bind, undefined)
   })
 
-  it('defaults the file config to no allowlist, no overrides, and two concurrent transcodes', () => {
+  it('defaults the file config to no allowlist, no overrides, and four concurrent transcodes', () => {
     const config = loadConfig(validEnv())
     assert.equal(config.file.enabledDevices, undefined)
     assert.deepEqual(config.file.cameras, {})
-    assert.equal(config.file.maxTranscodes, 2)
+    assert.equal(config.file.maxTranscodes, 4)
   })
 
   it('carries the parsed config file through', () => {
@@ -78,7 +78,7 @@ describe('loadConfig', () => {
     const config = loadConfig(validEnv(), { enabledDevices: ['Loft'] })
     assert.deepEqual(config.file.enabledDevices, ['Loft'])
     assert.deepEqual(config.file.cameras, {})
-    assert.equal(config.file.maxTranscodes, 2)
+    assert.equal(config.file.maxTranscodes, 4)
   })
 
   describe('rejects bad input with a ConfigError naming the variable', () => {

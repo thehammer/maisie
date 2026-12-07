@@ -65,7 +65,7 @@ const fileSchema = z.object({
   motionSwitch: z.boolean().default(false),
   motionResetSeconds: z.number().positive().default(30),
   occupancyTimeoutSeconds: z.number().positive().default(300),
-  maxTranscodes: z.number().int().min(0).default(2),
+  maxTranscodes: z.number().int().min(0).default(4),
 })
 
 function describe(error: z.ZodError, prefix: string): string {
