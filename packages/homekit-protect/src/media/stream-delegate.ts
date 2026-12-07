@@ -132,6 +132,7 @@ export class ProtectStreamingDelegate implements CameraStreamingDelegate {
       })
     } catch (err) {
       if (videoReturnPort !== undefined) ports.release(videoReturnPort)
+      this.#log.warn(`${this.#deps.camera().name}: preparing a live view failed: ${errorMessage(err)}`)
       callback(asError(err))
     }
   }
@@ -177,6 +178,12 @@ export class ProtectStreamingDelegate implements CameraStreamingDelegate {
       if (live.cancelled) return callback()
 
       const args = sessionFfmpegArgs(input, plan, prepared, request)
+
+      // What the controller negotiated (no keys): invaluable when a live view spins on a device we cannot see.
+      this.#log.info(
+        `${camera.name}: HomeKit start request video=${JSON.stringify(request.video)} audio=${JSON.stringify(request.audio)} ` +
+          `(announced ssrc video=${prepared.videoSsrc} audio=${prepared.audioSsrc}; client ${prepared.address}, ports ${prepared.videoPort}/${prepared.audioPort})`,
+      )
 
       this.#log.info(
         `${camera.name}: live view ${plan.mode} of channel ${plan.channel.id} (${plan.channel.width}x${plan.channel.height}) ` +
