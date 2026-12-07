@@ -31,6 +31,9 @@ export interface FfmpegStreamOptions {
  */
 const AUDIO_PKT_SIZE = 188
 
+/** Copied channels taller than this get their declared H.264 level capped at 4.0 (720p channels are already 3.1). */
+const COPY_LEVEL_FIX_ABOVE_HEIGHT = 720
+
 function srtpOutput(target: SrtpTarget, mtu?: number): string[] {
   const params = Buffer.concat([target.srtp.key, target.srtp.salt]).toString('base64')
   const query = `rtcpport=${target.port}${mtu !== undefined ? `&pkt_size=${mtu}` : ''}`
@@ -54,6 +57,11 @@ export function buildFfmpegArgs(opts: FfmpegStreamOptions): string[] {
   args.push('-map', '0:v:0')
   if (plan.mode === 'copy') {
     args.push('-c:v', 'copy')
+    // HomeKit only plays H.264 up to level 4.0, but the G3 Flex cameras declare level 4.1 on their 1080p channel and
+    // iOS then refuses the stream without an error (packets arrive, the live view spins, then restarts every ~30 s;
+    // found on Tokyo: Loft is level 4.0 and works, Basement/Gathering Room are 4.1 and did not). A 1080p channel at the
+    // frame rates Protect uses fits level 4.0, so rewrite the SPS level in place; this is not a re-encode.
+    if (plan.channel.height > COPY_LEVEL_FIX_ABOVE_HEIGHT) args.push('-bsf:v', 'h264_metadata=level=40')
   } else {
     const bitrate = `${video.maxBitrateKbps}k`
     args.push(

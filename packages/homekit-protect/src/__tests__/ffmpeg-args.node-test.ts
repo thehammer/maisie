@@ -210,3 +210,30 @@ describe('buildFfmpegArgs RTP packet sizes', () => {
     assert.match(videoUrl!, /[?&]pkt_size=1316(&|$)/)
   })
 })
+
+describe('buildFfmpegArgs H.264 level cap for copied streams', () => {
+  const channel = copyPlan.channel
+  const copy = (width: number, height: number): string[] =>
+    build({ channel: { ...channel, width, height }, mode: 'copy' })
+
+  it('rewrites the declared level to 4.0 on a 1080p copy so iOS accepts level-4.1 cameras', () => {
+    const args = copy(1920, 1080)
+    assert.ok(hasFlagValue(args, '-bsf:v', 'h264_metadata=level=40'))
+    assert.ok(hasFlagValue(args, '-c:v', 'copy'), 'still a pure copy, no re-encode')
+    assert.ok(!args.includes('libx264'))
+  })
+
+  it('also covers non-16:9 channels taller than 720p (the doorbell)', () => {
+    assert.ok(hasFlagValue(copy(1600, 1200), '-bsf:v', 'h264_metadata=level=40'))
+  })
+
+  it('leaves 720p copies untouched (they are already level 3.1)', () => {
+    assert.ok(!copy(1280, 720).includes('-bsf:v'))
+  })
+
+  it('does not add the filter when transcoding (the encoder already sets level 4.0)', () => {
+    const args = build(transcodePlan)
+    assert.ok(!args.includes('-bsf:v'))
+    assert.ok(hasFlagValue(args, '-level:v', '4.0'))
+  })
+})
