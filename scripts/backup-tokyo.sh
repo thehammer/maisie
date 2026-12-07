@@ -118,6 +118,16 @@ fi
 echo "$LOG_PREFIX Backing up databases..."
 /usr/local/bin/backup-tokyo-databases.sh "$BACKUP_DIR" || echo "$LOG_PREFIX WARNING: database backup reported a problem (see above)"
 
+# ── HomeKit Protect pairings (Docker volume) ──────────────────────────────
+# Losing it means re-pairing "Maisie Protect" and rebuilding every Apple Home room and automation.
+
+HK_DATA=/var/lib/docker/volumes/maisie_homekit-protect-data/_data
+if [ -d "$HK_DATA" ]; then
+  echo "$LOG_PREFIX Backing up homekit-protect data..."
+  run_rsync -a --delete "$HK_DATA/" "$BACKUP_DIR/homekit-protect-data/"
+  echo "$LOG_PREFIX homekit-protect done"
+fi
+
 # ── Rotate — keep 14 days ─────────────────────────────────────────────────
 
 echo "$LOG_PREFIX Rotating old backups (keeping 14 days)..."

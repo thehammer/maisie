@@ -9,6 +9,7 @@ import { NowPlayingCard } from "./components/NowPlayingCard";
 import { RecentlyAddedCard } from "./components/RecentlyAddedCard";
 import { CalibreEnrichmentCard } from "./components/CalibreEnrichmentCard";
 import { NightlyCard } from "./components/NightlyCard";
+import { HomekitProtectCard } from "./components/HomekitProtectCard";
 import { YouTubeCleanupCard } from "./components/YouTubeCleanupCard";
 import { DockerUpgradesCard } from "./components/DockerUpgradesCard";
 
@@ -97,6 +98,7 @@ const MQTT_TOPICS = [
   "home/smarthome/state",
   "home/printer/status",
   "home/system/nightly/status",
+  "home/homekit/protect/status",
   // Entity invalidation events from the agent's entity event bridge
   "home/entity/+/invalidated",
 ];
@@ -119,6 +121,7 @@ function useHashRoute() {
 
 export function App() {
   const { page, navigate } = useHashRoute();
+  const [homekitNudge, setHomekitNudge] = useState(0);
   const [notifCount, setNotifCount] = useState(0);
   const [notifsOpen, setNotifsOpen] = useState(false);
   const [proposalCount, setProposalCount] = useState(0);
@@ -182,6 +185,9 @@ export function App() {
           break;
         case "home/printer/status":
           bambuApi.refresh();
+          break;
+        case "home/homekit/protect/status":
+          setHomekitNudge((n) => n + 1);
           break;
         case "home/system/agent/heartbeat":
           health.refresh();
@@ -478,6 +484,7 @@ export function App() {
         ) : null;
       case "CalibreEnrichmentCard": return <CalibreEnrichmentCard pollInterval={POLL_INTERVAL} />;
       case "NightlyCard":      return <NightlyCard pollInterval={POLL_INTERVAL} />;
+      case "HomekitProtectCard": return <HomekitProtectCard pollInterval={POLL_INTERVAL} nudge={homekitNudge} />;
       case "YouTubeCleanupCard": return <YouTubeCleanupCard pollInterval={POLL_INTERVAL} />;
       case "DockerUpgradesCard": return <DockerUpgradesCard pollInterval={POLL_INTERVAL} />;
       case "PackagesCard":
