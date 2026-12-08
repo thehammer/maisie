@@ -1,0 +1,304 @@
+# /home/hammer/docker/docker-compose.yml
+# Arr media stack — reconstructed 2026-07-01 after Tokyo OS drive failure
+# Fill in values marked TODO before deploying
+
+services:
+
+  # ── Indexers ──────────────────────────────────────────────────────────────
+
+  prowlarr:
+    image: linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: always
+    ports:
+      - "9696:9696"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/prowlarr:/config
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: always
+    ports:
+      - "8191:8191"
+    environment:
+      - TZ=America/Chicago
+
+  # ── Download client ────────────────────────────────────────────────────────
+
+  transmission:
+    image: haugene/transmission-openvpn:latest
+    container_name: transmission
+    restart: always
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "9091:9091"
+    environment:
+      - OPENVPN_PROVIDER=NORDVPN
+      - OPENVPN_USERNAME=${NORDVPN_USERNAME}
+      - OPENVPN_PASSWORD=${NORDVPN_PASSWORD}
+      - LOCAL_NETWORK=192.168.1.0/24
+      - TZ=America/Chicago
+      - PUID=1000
+      - PGID=1000
+      - TRANSMISSION_DOWNLOAD_DIR=/data/completed
+      - TRANSMISSION_INCOMPLETE_DIR=/data/incomplete
+      - TRANSMISSION_WATCH_DIR=/data/watch
+      - TRANSMISSION_WEB_UI=flood-for-transmission
+    volumes:
+      - /opt/docker/transmission:/config
+      - /opt/docker/transmission/data:/data
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+
+  unpackerr:
+    image: golift/unpackerr:latest
+    container_name: unpackerr
+    restart: always
+    environment:
+      - TZ=America/Chicago
+      - UN_SONARR_0_URL=http://sonarr:8989
+      - UN_SONARR_0_API_KEY=${SONARR_API_KEY}
+      - UN_RADARR_0_URL=http://radarr:7878
+      - UN_RADARR_0_API_KEY=${RADARR_API_KEY}
+    volumes:
+      - /opt/docker/transmission/data:/data
+    depends_on:
+      - sonarr
+      - radarr
+
+  # ── *arr suite ─────────────────────────────────────────────────────────────
+
+  sonarr:
+    image: linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: always
+    ports:
+      - "8989:8989"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/sonarr:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/plex-library/TV Shows:/tv
+
+  radarr:
+    image: linuxserver/radarr:latest
+    container_name: radarr
+    restart: always
+    ports:
+      - "7878:7878"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/radarr:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/plex-library/Movies:/movies
+
+  readarr:
+    image: linuxserver/readarr:0.4.18-develop
+    container_name: readarr
+    restart: always
+    ports:
+      - "8787:8787"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/readarr:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/books:/books
+
+  lidarr:
+    image: linuxserver/lidarr:latest
+    container_name: lidarr
+    restart: always
+    ports:
+      - "8686:8686"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/lidarr:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/plex-library/Music:/music
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 3 ls /music > /dev/null 2>&1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  bazarr:
+    image: linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: always
+    ports:
+      - "6767:6767"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/bazarr:/config
+      - /mnt/nas/plex-library/Movies:/movies
+      - /mnt/nas/plex-library/TV Shows:/tv
+
+  # ── Media server ───────────────────────────────────────────────────────────
+
+  plex:
+    image: linuxserver/plex:latest
+    container_name: plex
+    network_mode: host
+    restart: always
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+      - VERSION=docker
+      - PLEX_CLAIM=TODO  # get from plex.tv/claim (valid 4 min)
+    volumes:
+      - /opt/docker/plex:/config
+      - /mnt/nas/plex-library:/media
+      - /tmp/plex-transcode:/transcode
+    devices:
+      - /dev/dri:/dev/dri  # Intel QSV (fallback)
+    runtime: nvidia         # GTX 1050 Ti NVENC
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+
+  # ── Requests ──────────────────────────────────────────────────────────────
+
+  overseerr:
+    image: sctx/overseerr:latest
+    container_name: overseerr
+    restart: always
+    ports:
+      - "5055:5055"
+    environment:
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/overseerr:/app/config
+
+  # ── Books / Comics ────────────────────────────────────────────────────────
+
+  calibre:
+    image: linuxserver/calibre:latest
+    container_name: calibre
+    restart: always
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+      - "8443:8443"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/calibre:/config
+      - /mnt/nas/books:/books
+
+  calibre-web:
+    image: linuxserver/calibre-web:latest
+    container_name: calibre-web
+    restart: always
+    ports:
+      - "8083:8083"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+      - DOCKER_MODS=linuxserver/mods:calibre-web-calibre
+    volumes:
+      - /opt/docker/calibre-web:/config
+      - /mnt/nas/books:/books
+
+  mylar3:
+    image: linuxserver/mylar3:latest
+    container_name: mylar3
+    restart: always
+    ports:
+      - "8090:8090"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/mylar3:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/comics:/comics
+
+  codex:
+    image: ajslater/codex:latest
+    container_name: codex
+    restart: always
+    ports:
+      - "9810:9810"
+    environment:
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/codex:/config
+      - /mnt/nas/comics:/comics
+
+  lazylibrarian:
+    image: linuxserver/lazylibrarian:latest
+    container_name: lazylibrarian
+    restart: always
+    ports:
+      - "5299:5299"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/lazylibrarian:/config
+      - /opt/docker/transmission/data:/data
+      - /mnt/nas/books:/books
+
+  # ── Automation ────────────────────────────────────────────────────────────
+
+  kometa:
+    image: kometateam/kometa:latest
+    container_name: kometa
+    restart: unless-stopped
+    environment:
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/kometa:/config
+
+  recyclarr:
+    image: recyclarr/recyclarr:latest
+    container_name: recyclarr
+    restart: always
+    user: "1000:1000"
+    environment:
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/recyclarr:/config
+
+  # ── Smart home ────────────────────────────────────────────────────────────
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    network_mode: host
+    restart: unless-stopped
+    privileged: true
+    environment:
+      - TZ=America/Chicago
+    volumes:
+      - /opt/docker/homeassistant:/config
