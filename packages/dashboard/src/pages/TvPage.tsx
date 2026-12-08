@@ -161,17 +161,45 @@ function MsePlayer({
   );
 }
 
-function HlsPlayer({ url }: { url: string }) {
+// CameraPlayer: tries MSE/WebSocket first, falls back to go2rtc HLS on failure or
+// when MSE is unavailable (iOS < 17).
+function CameraPlayer({ streamName }: { streamName: string }) {
+  const go2rtcHost = window.location.hostname;
+  const hlsFallbackUrl = `http://${go2rtcHost}:1984/api/stream.m3u8?src=${streamName}`;
+
+  // Detect MSE support upfront — skip straight to HLS on old iOS
+  const mseSupported =
+    typeof MediaSource !== "undefined" &&
+    MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"');
+
+  const [useFallback, setUseFallback] = useState(!mseSupported);
+
+  if (useFallback) {
+    return <HlsPlayer url={hlsFallbackUrl} absolute />;
+  }
+
+  return (
+    <MsePlayer
+      streamName={streamName}
+      onError={() => setUseFallback(true)}
+    />
+  );
+}
+
+function HlsPlayer({ url, absolute }: { url: string; absolute?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [status, setStatus] = useState<"loading" | "live" | "error">("loading");
   const [muted, setMuted] = useState(!userHasUnmuted);
 
+  // absolute=true means the URL is already fully qualified (e.g. go2rtc on port 1984)
+  const resolvedUrl = absolute ? url : `${API}${url}`;
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    console.log("[hls] Starting player for", url);
+    console.log("[hls] Starting player for", resolvedUrl);
 
     if (Hls.isSupported()) {
       const hls = new Hls({
@@ -267,7 +295,7 @@ function HlsPlayer({ url }: { url: string }) {
         }
       });
 
-      hls.loadSource(`${API}${url}`);
+      hls.loadSource(resolvedUrl);
       hls.attachMedia(video);
 
       return () => {
@@ -276,7 +304,7 @@ function HlsPlayer({ url }: { url: string }) {
         hlsRef.current = null;
       };
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = `${API}${url}`;
+      video.src = resolvedUrl;
       video.addEventListener("loadedmetadata", () => {
         video.play().catch((err) => console.warn("[hls] Safari play() rejected:", err.message));
         setStatus("live");
@@ -285,7 +313,7 @@ function HlsPlayer({ url }: { url: string }) {
       console.error("[hls] HLS not supported");
       setStatus("error");
     }
-  }, [url]);
+  }, [resolvedUrl]);
 
   const handleUnmute = () => {
     const video = videoRef.current;
@@ -1187,10 +1215,9 @@ export function TvPage({ onBack }: { onBack: () => void }) {
         ) : hlsUrl ? (
           <HlsPlayer key={hlsUrl} url={hlsUrl} />
         ) : streamName ? (
-          <MsePlayer
+          <CameraPlayer
             key={streamName}
             streamName={streamName}
-            onError={() => {}}
           />
         ) : (
           <div className="tv-placeholder">
