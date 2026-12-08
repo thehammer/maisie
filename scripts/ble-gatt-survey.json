@@ -1,0 +1,2303 @@
+[
+  {
+    "addr": "DF7D58D5-38A2-DA81-15C2-3A52A9DEC4D9",
+    "name": "Hammer\u2019s iPad Pro",
+    "company": "Apple",
+    "rssi": -40,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": "Apple Inc.",
+              "value_hex": "4170706c6520496e632e"
+            },
+            {
+              "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+              "description": "Model Number String",
+              "properties": [
+                "read"
+              ],
+              "value": "iPad14,6",
+              "value_hex": "6950616431342c36"
+            }
+          ]
+        },
+        {
+          "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
+          "description": "Battery Service",
+          "characteristics": [
+            {
+              "uuid": "00002a19-0000-1000-8000-00805f9b34fb",
+              "description": "Battery Level",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": "d",
+              "value_hex": "64",
+              "value_int": 100
+            }
+          ]
+        },
+        {
+          "uuid": "00001805-0000-1000-8000-00805f9b34fb",
+          "description": "Current Time Service",
+          "characteristics": [
+            {
+              "uuid": "00002a2b-0000-1000-8000-00805f9b34fb",
+              "description": "Current Time",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "ea070408110313030f02"
+            },
+            {
+              "uuid": "00002a0f-0000-1000-8000-00805f9b34fb",
+              "description": "Local Time Information",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "e804",
+              "value_int": 1256
+            }
+          ]
+        },
+        {
+          "uuid": "d0611e78-bbb4-4591-a5f8-487910ae4366",
+          "description": "Apple Continuity Service",
+          "characteristics": [
+            {
+              "uuid": "8667556c-9a37-4c91-84ed-54ee27d90049",
+              "description": "Apple Continuity Characteristic",
+              "properties": [
+                "write",
+                "notify",
+                "extended-properties"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "9fa480e0-4967-4542-9390-d343dc5d04ae",
+          "description": "Apple Nearby Service",
+          "characteristics": [
+            {
+              "uuid": "af0badb1-5b99-43cd-917a-a77bc549e3cc",
+              "description": "Nearby Characteristic",
+              "properties": [
+                "write",
+                "notify",
+                "extended-properties"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "469D0A0F-C070-5F0B-49C6-790FC2E85EE4",
+    "name": "Loft",
+    "company": "Apple",
+    "rssi": -56,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "d0611e78-bbb4-4591-a5f8-487910ae4366",
+          "description": "Apple Continuity Service",
+          "characteristics": [
+            {
+              "uuid": "8667556c-9a37-4c91-84ed-54ee27d90049",
+              "description": "Apple Continuity Characteristic",
+              "properties": [
+                "write",
+                "notify",
+                "extended-properties"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "9fa480e0-4967-4542-9390-d343dc5d04ae",
+          "description": "Apple Nearby Service",
+          "characteristics": [
+            {
+              "uuid": "af0badb1-5b99-43cd-917a-a77bc549e3cc",
+              "description": "Nearby Characteristic",
+              "properties": [
+                "write",
+                "notify",
+                "extended-properties"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "836051F4-AAB0-70C0-98AE-E92284CD5A39",
+    "name": "Front",
+    "company": "0x950C",
+    "rssi": -60,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "2bd43a90-ac88-4b63-b52c-265228e62a1a",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "524a9b39-c421-44b6-88ea-e558dbc74c2c",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "notify"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "6BD542DD-D1BF-EFF9-8CD1-3084E299D488",
+    "name": "cc:04:b4:01:33:45",
+    "company": "SelectComfort/SleepNumber",
+    "rssi": -62,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a23-0000-1000-8000-00805f9b34fb",
+              "description": "System ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "4533010000b404cc"
+            },
+            {
+              "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+              "description": "Model Number String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "534d41525420536c65657020536d6172742050756d7000"
+            },
+            {
+              "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+              "description": "Serial Number String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "63633a30343a62343a30313a33333a3435000000"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "302e312e34643400"
+            },
+            {
+              "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+              "description": "Hardware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "4556543300"
+            },
+            {
+              "uuid": "00002a28-0000-1000-8000-00805f9b34fb",
+              "description": "Software Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "302e312e34643400"
+            },
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "53656c65637420436f6d666f72742f42414d00"
+            }
+          ]
+        },
+        {
+          "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee0",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee1",
+              "description": "Unknown",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee2",
+              "description": "Unknown",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "B58DCF88-0E4A-221A-4F04-0A820A3884EC",
+    "name": "",
+    "company": "Samsung",
+    "rssi": -65,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "E25ADBBD-8415-F14D-93ED-55E0414C2893",
+    "name": "GS-6A6EAE",
+    "company": "Apple",
+    "rssi": -75,
+    "persistence": 100,
+    "seen_count": 421,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "49535343-8841-43f4-a8d4-ecbe34729bb3",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "49535343-1e4d-4bd9-ba61-23c647249616",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "indicate"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "000018f0-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "00002af1-0000-1000-8000-00805f9b34fb",
+              "description": "Electric Current Statistics",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002af0-0000-1000-8000-00805f9b34fb",
+              "description": "Electric Current Specification",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "0000fff3-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "4665617379636f6d00"
+            },
+            {
+              "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+              "description": "Model Number String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "4653432d42573233364200"
+            },
+            {
+              "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+              "description": "Serial Number String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "44433044333036413645414500"
+            },
+            {
+              "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+              "description": "Hardware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "312e3200",
+              "value_int": 3288625
+            },
+            {
+              "uuid": "00002a28-0000-1000-8000-00805f9b34fb",
+              "description": "Software Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "3.3.2",
+              "value_hex": "332e332e32"
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "FFEBD44F-82F4-34D8-0BDA-E2994D638961",
+    "name": "CAM8Z8_BNNY_M_P200",
+    "company": "",
+    "rssi": -75,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": "Shenzhen RF-star Technology Co., Ltd.",
+              "value_hex": "5368656e7a68656e2052462d7374617220546563686e6f6c6f677920436f2e2c204c74642e"
+            },
+            {
+              "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+              "description": "Hardware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "RF_BM_BG22A1A2",
+              "value_hex": "52465f424d5f4247323241314132"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "V0.3.2_2022.09.15",
+              "value_hex": "56302e332e325f323032322e30392e3135"
+            },
+            {
+              "uuid": "00002a23-0000-1000-8000-00805f9b34fb",
+              "description": "System ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "0cae5ffffeb5d060"
+            }
+          ]
+        },
+        {
+          "uuid": "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+          "description": "Nordic UART Service",
+          "characteristics": [
+            {
+              "uuid": "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+              "description": "Nordic UART RX",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "6e400003-b5a3-f393-e0a9-e50e24dcca9e",
+              "description": "Nordic UART TX",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "6e400004-b5a3-f393-e0a9-e50e24dcca9e",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "notify",
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "1d14d6ee-fd63-4fa1-bfa4-8f47b42119f0",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "f7bf3564-fb6d-4e53-88a4-5e37e0326063",
+              "description": "Unknown",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "984227f3-34fc-4045-a5d0-2c581f81a153",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "4FBA8A06-8F46-3517-FD05-5B5FA5045C49",
+    "name": "Hiro\u2019s Hatch",
+    "company": "0x0434",
+    "rssi": -76,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
+          "description": "Battery Service",
+          "characteristics": [
+            {
+              "uuid": "00002a19-0000-1000-8000-00805f9b34fb",
+              "description": "Battery Level",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": "d",
+              "value_hex": "64",
+              "value_int": 100
+            }
+          ]
+        },
+        {
+          "uuid": "02240001-5efd-47eb-9c1a-de53f7a2b232",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "02240002-5efd-47eb-9c1a-de53f7a2b232",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "02240003-5efd-47eb-9c1a-de53f7a2b232",
+              "description": "Unknown",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "02260001-5efd-47eb-9c1a-de53f7a2b232",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "02260002-5efd-47eb-9c1a-de53f7a2b232",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "5469d68a7643fefefeff53023f50c66500000000"
+            }
+          ]
+        },
+        {
+          "uuid": "00001530-1212-efde-1523-785feabcd123",
+          "description": "Device Firmware Update Service",
+          "characteristics": [
+            {
+              "uuid": "00001531-1212-efde-1523-785feabcd123",
+              "description": "DFU Control Point",
+              "properties": [
+                "write",
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00001532-1212-efde-1523-785feabcd123",
+              "description": "DFU Packet",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": "Hatch Baby",
+              "value_hex": "48617463682042616279"
+            },
+            {
+              "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+              "description": "Model Number String",
+              "properties": [
+                "read"
+              ],
+              "value": "RestNoSD",
+              "value_hex": "526573744e6f5344"
+            },
+            {
+              "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+              "description": "Serial Number String",
+              "properties": [
+                "read"
+              ],
+              "value": "D3B5C6939451",
+              "value_hex": "443342354336393339343531"
+            },
+            {
+              "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+              "description": "Hardware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "2.07",
+              "value_hex": "322e3037",
+              "value_int": 925904434
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "2.0.644",
+              "value_hex": "322e302e363434"
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "57E7B96C-7B97-9C73-5168-B4068B3EE2DA",
+    "name": "",
+    "company": "Apple",
+    "rssi": -78,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "21993D48-95C7-3381-079A-D9B7689BC8E2",
+    "name": "[TV] Samsung 8 Series (75)",
+    "company": "Samsung",
+    "rssi": -84,
+    "persistence": 100,
+    "seen_count": 421,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "E2F8F5CD-88F2-7FDA-A79B-C93B95A0711F",
+    "name": "",
+    "company": "0x0065",
+    "rssi": -84,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000fe78-0000-1000-8000-00805f9b34fb",
+          "description": "Hewlett-Packard Company",
+          "characteristics": [
+            {
+              "uuid": "73fd8f50-626c-4f9b-a52e-b1d226efcf8d",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "262040ed-6f79-41bb-b657-bff4cb49195a",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "58633f16-5cad-46bd-978d-fa0ad01a45ea",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "6d9e16bcbc474f149f3f3973d64dfc53"
+            },
+            {
+              "uuid": "380c09f8-9665-417a-bb2b-06cb6a76e784",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "2ac5c823d926"
+            },
+            {
+              "uuid": "8fe0b1c0-ea32-11e5-a4fc-0002a5d5c51b",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "012014ee82e80baa949142469dca585ef69822251f05a46e9efef6bc12aac8bb88df02040a0000a30310fe800000000000002ac5c8fffe23d926"
+            },
+            {
+              "uuid": "17d096e0-ea1f-11e5-9dbc-0002a5d5c51b",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "01010002204449524543542d32362d4850204465736b4a65742032383030207365726965730404c0a8df010510fe800000000000002ac5c8fffe23d927000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "uuid": "0e9a6052-722d-4fcf-b8b7-1b9e2c33617d",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "000000000000"
+            },
+            {
+              "uuid": "e3e03e12-b51a-4834-836a-916a34e4bc36",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "4a21865e-6316-4117-98a1-caabe26e49c8",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "c04e2282-9a2e-47c7-883b-783373f71781",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": "588S5A",
+              "value_hex": "353838533541"
+            },
+            {
+              "uuid": "557fa98c-9a9c-419a-8ae9-729b567bac2b",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": "TBP1CN2602BR",
+              "value_hex": "54425031434e323630324252"
+            },
+            {
+              "uuid": "7b74d0f0-c041-4748-a8fb-62cc6422d40b",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": "Z",
+              "value_hex": "5a",
+              "value_int": 90
+            },
+            {
+              "uuid": "b26b9d96-34c8-4fb6-b658-5aa130c78d15",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "0000fdb4-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "19065dfb-dd4d-47d4-95ca-3fe870e2a193",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "uuid": "776f71f0-91aa-4aaf-8d02-c577a378a301",
+              "description": "Unknown",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "4a21865e-6316-4117-98a1-caabe26e49c8",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "e3e03e12-b51a-4834-836a-916a34e4bc36",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "73fd8f50-626c-4f9b-a52e-b1d226efcf8d",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "262040ed-6f79-41bb-b657-bff4cb49195a",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "f5fe7b6c-555b-4627-befe-914af6894519",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "7365a0ae-e596-129d-d84a-88db1ffbcc04",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "1c7cfacb-7818-c09c-9345-04602070e0cc",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "uuid": "ddbb8ffd-d1b6-bbb5-0f47-87a23630038b",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "uuid": "37f5daf8-feb7-427b-a75e-c03faced79e1",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "562c4b55-087b-4692-b024-4b745c32c95c",
+              "description": "Unknown",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "4b804997-afb9-4b27-8155-0c320482076a",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "uuid": "2ef1d671-3628-4879-be74-7d0d9bd31f20",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "000000000000"
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "CB1E8099-F0EB-343B-EAAA-CEC602B60420",
+    "name": "",
+    "company": "0x0065",
+    "rssi": -85,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000fe78-0000-1000-8000-00805f9b34fb",
+          "description": "Hewlett-Packard Company",
+          "characteristics": [
+            {
+              "uuid": "0e9a6052-722d-4fcf-b8b7-1b9e2c33617d",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "010102020104"
+            },
+            {
+              "uuid": "17d096e0-ea1f-11e5-9dbc-0002a5d5c51b",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "010100021f4449524543542d30382d4850204f66666963654a65742050726f2038303330"
+            },
+            {
+              "uuid": "262040ed-6f79-41bb-b657-bff4cb49195a",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "26001702618041f0aab13bfffe1e0608"
+            },
+            {
+              "uuid": "380c09f8-9665-417a-bb2b-06cb6a76e784",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "000000000000"
+            },
+            {
+              "uuid": "58633f16-5cad-46bd-978d-fa0ad01a45ea",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "935c60c1fa024b92b7f1aec6d5dea79d"
+            },
+            {
+              "uuid": "73fd8f50-626c-4f9b-a52e-b1d226efcf8d",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "c0a80172",
+              "value_int": 1912711360
+            },
+            {
+              "uuid": "8fe0b1c0-ea32-11e5-a4fc-0002a5d5c51b",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "0120fb9df51578a6fea1d671f3a8dbe613125f55265d4ae1d512cc98bb0fe5de07b90204c0a80172031026001702618041f0aab13bfffe1e0608"
+            }
+          ]
+        },
+        {
+          "uuid": "7365a0ae-e596-129d-d84a-88db1ffbcc04",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "1c7cfacb-7818-c09c-9345-04602070e0cc",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "ddbb8ffd-d1b6-bbb5-0f47-87a23630038b",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "0000fdb4-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "776f71f0-91aa-4aaf-8d02-c577a378a301",
+              "description": "Unknown",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "4a21865e-6316-4117-98a1-caabe26e49c8",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "e3e03e12-b51a-4834-836a-916a34e4bc36",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "f5fe7b6c-555b-4627-befe-914af6894519",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "19065dfb-dd4d-47d4-95ca-3fe870e2a193",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "2E3024CA-DE7C-E1B0-DC38-814BC44BA4AD",
+    "name": "77\" OLED",
+    "company": "Samsung",
+    "rssi": -87,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "5E7EA430-1437-D1DC-7444-F1A601856C82",
+    "name": "ELK-BLEDOM0D",
+    "company": "0x3231",
+    "rssi": -90,
+    "persistence": 100,
+    "seen_count": 423,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "0000fff4-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "0000fff3-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "7e08820f1e00007fef302d563737000000000000"
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "3B7EEE46-1B90-29C0-749A-0B088C192326",
+    "name": "",
+    "company": "0x0609",
+    "rssi": -83,
+    "persistence": 99,
+    "seen_count": 418,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+              "description": "PnP ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "028a2466820100"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "000034393439000000"
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d1912",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b12",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "00007fdd-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "00002adc-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002adb-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00001828-0000-1000-8000-00805f9b34fb",
+          "description": "Mesh Proxy",
+          "characteristics": [
+            {
+              "uuid": "00002ade-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002add-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d7fde",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d7fdf",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read",
+                "indicate",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "2D78783E-2AE7-35DC-525E-4A0E9F3A0175",
+    "name": "",
+    "company": "Apple",
+    "rssi": -83,
+    "persistence": 99,
+    "seen_count": 418,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "47433419-7CD5-BDA4-3E86-2D5B98F41871",
+    "name": "Govee_H805C_963F",
+    "company": "Govee",
+    "rssi": -85,
+    "persistence": 98,
+    "seen_count": 414,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d1910",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b10",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b11",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "notify",
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "02f00000-0000-0000-0000-00000000fe00",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "02f00000-0000-0000-0000-00000000ff03",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "0001",
+              "value_int": 256
+            },
+            {
+              "uuid": "02f00000-0000-0000-0000-00000000ff02",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": "ntf_enable",
+              "value_hex": "6e74665f656e61626c65"
+            },
+            {
+              "uuid": "02f00000-0000-0000-0000-00000000ff00",
+              "description": "Unknown",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "",
+              "value_int": 0
+            },
+            {
+              "uuid": "02f00000-0000-0000-0000-00000000ff01",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "00FF4485-AF1C-C644-BDBE-FEC2D8923AAB",
+    "name": "",
+    "company": "0x05D6",
+    "rssi": -85,
+    "persistence": 98,
+    "seen_count": 415,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+              "description": "PnP ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "028a2466820100"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "000034393439000000"
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d1912",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b12",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "00007fdd-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "00002adc-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002adb-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00001828-0000-1000-8000-00805f9b34fb",
+          "description": "Mesh Proxy",
+          "characteristics": [
+            {
+              "uuid": "00002ade-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002add-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d7fde",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d7fdf",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read",
+                "indicate",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "8C6673BA-5BBC-3F4A-9CDC-A445BAC3FFDB",
+    "name": "",
+    "company": "0x0065",
+    "rssi": -88,
+    "persistence": 95,
+    "seen_count": 401,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "A8C6D592-9E41-9345-3CDF-B8BEC0D3D548",
+    "name": "Cinema 1200 - Gathering Room",
+    "company": "Sonos",
+    "rssi": -90,
+    "persistence": 95,
+    "seen_count": 401,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "C7494CBF-F3CB-2081-3777-9EACA91DC618",
+    "name": "",
+    "company": "0x2396",
+    "rssi": -88,
+    "persistence": 93,
+    "seen_count": 392,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+              "description": "PnP ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "028a2466820100"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "000034353435000000"
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d1912",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b12",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "00007fdd-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "00002adc-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002adb-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00001828-0000-1000-8000-00805f9b34fb",
+          "description": "Mesh Proxy",
+          "characteristics": [
+            {
+              "uuid": "00002ade-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002add-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d7fde",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d7fdf",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read",
+                "indicate",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "FDE249E0-B348-62A9-C623-67299217459D",
+    "name": "[Refrigerator] Samsung",
+    "company": "Samsung",
+    "rssi": -95,
+    "persistence": 91,
+    "seen_count": 384,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "822F8A77-2081-3886-2C36-517D1F400FAD",
+    "name": "HALO",
+    "company": "HALO",
+    "rssi": -74,
+    "persistence": 90,
+    "seen_count": 381,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "dcdbac50-0887-11e6-a837-0800200c9a66",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00000001-0000-1000-8000-00805f9b34fb",
+              "description": "SDP",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00000002-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write",
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "00000003-0000-1000-8000-00805f9b34fb",
+              "description": "RFCOMM",
+              "properties": [
+                "write",
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "00000004-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write",
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": "Multiple Characteristics with this UUID, refer to your desired characteristic by the `handle` attribute instead."
+            },
+            {
+              "uuid": "00000005-0000-1000-8000-00805f9b34fb",
+              "description": "TCS-BIN",
+              "properties": [
+                "write",
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": ""
+            },
+            {
+              "uuid": "0000001a-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "0000001b-0000-1000-8000-00805f9b34fb",
+              "description": "CMTP",
+              "properties": [
+                "write",
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "0000001c-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": "disconnected"
+            },
+            {
+              "uuid": "0000001d-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write",
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": "Service Discovery has not been performed yet"
+            },
+            {
+              "uuid": "0000001e-0000-1000-8000-00805f9b34fb",
+              "description": "MCAP Control Channel",
+              "properties": [
+                "write",
+                "notify",
+                "read"
+              ],
+              "value": null,
+              "read_error": "Service Discovery has not been performed yet"
+            },
+            {
+              "uuid": "0000001f-0000-1000-8000-00805f9b34fb",
+              "description": "MCAP Data Channel",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Service Discovery has not been performed yet"
+            }
+          ]
+        },
+        {
+          "uuid": "dcdbac50-0887-11e6-a837-0800200c9a67",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00000001-0000-1000-8000-00805f9b34fb",
+              "description": "SDP",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00000002-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00000003-0000-1000-8000-00805f9b34fb",
+              "description": "RFCOMM",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00000004-0000-1000-8000-00805f9b34fb",
+              "description": "Vendor specific",
+              "properties": [
+                "write"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00000007-0000-1000-8000-00805f9b34fb",
+              "description": "ATT",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "read_error": "Service Discovery has not been performed yet"
+            },
+            {
+              "uuid": "00000008-0000-1000-8000-00805f9b34fb",
+              "description": "OBEX",
+              "properties": [
+                "write",
+                "notify"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "10C754B3-53D9-4583-63BD-A70B553F07CE",
+    "name": "[TV] Samsung Q8BAA 75 TV",
+    "company": "Samsung",
+    "rssi": -87,
+    "persistence": 90,
+    "seen_count": 382,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "ade3d529-c784-4f63-a987-eb69f70ee816",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "e9241982-4580-42c4-8831-95048216b256",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "(247, 'GATT Protocol Error: Unknown code')"
+            },
+            {
+              "uuid": "ad7b334f-4637-4b86-90b6-9d787f03d218",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "read",
+                "indicate"
+              ],
+              "value": null,
+              "read_error": "(247, 'GATT Protocol Error: Unknown code')"
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "9C8151CC-7274-5978-E7D6-446B7386DBC0",
+    "name": "",
+    "company": "Google",
+    "rssi": -92,
+    "persistence": 87,
+    "seen_count": 366,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "A28A5002-ACA1-68E6-649F-0B210FD7D1BB",
+    "name": "S1ee05b50b2763457C",
+    "company": "Apple",
+    "rssi": -90,
+    "persistence": 85,
+    "seen_count": 361,
+    "gatt": {
+      "services": [],
+      "error": "Not in range during scan"
+    }
+  },
+  {
+    "addr": "5E9CF712-BF4C-7191-D558-3803D583ED50",
+    "name": "[TV] Samsung 7 Series (65)",
+    "company": "Samsung",
+    "rssi": -91,
+    "persistence": 85,
+    "seen_count": 358,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "4879DF64-7221-9864-84C1-0C2250F0E363",
+    "name": "",
+    "company": "0x20C6",
+    "rssi": -90,
+    "persistence": 84,
+    "seen_count": 356,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "430B1B52-9C0A-A931-E77B-2772E52A0AB4",
+    "name": "T-1C6D",
+    "company": "Unknown-0792",
+    "rssi": -91,
+    "persistence": 83,
+    "seen_count": 350,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "8989507B-2572-59D4-DB23-DE9763BBFAA7",
+    "name": "",
+    "company": "0x5692",
+    "rssi": -86,
+    "persistence": 78,
+    "seen_count": 330,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+              "description": "PnP ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "028a2466820100"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "000034353435000000"
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d1912",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d2b12",
+              "description": "Unknown",
+              "properties": [
+                "read",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        },
+        {
+          "uuid": "00007fdd-0000-1000-8000-00805f9b34fb",
+          "description": "Vendor specific",
+          "characteristics": [
+            {
+              "uuid": "00002adc-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002adb-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Provisioning Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00001828-0000-1000-8000-00805f9b34fb",
+          "description": "Mesh Proxy",
+          "characteristics": [
+            {
+              "uuid": "00002ade-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data Out",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "00002add-0000-1000-8000-00805f9b34fb",
+              "description": "Mesh Proxy Data In",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        },
+        {
+          "uuid": "00010203-0405-0607-0809-0a0b0c0d7fde",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "00010203-0405-0607-0809-0a0b0c0d7fdf",
+              "description": "Unknown",
+              "properties": [
+                "notify",
+                "read",
+                "indicate",
+                "write-without-response"
+              ],
+              "value": null,
+              "value_hex": "00",
+              "value_int": 0
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "A20F6621-9117-ABD3-E3F8-8DBC3C59C207",
+    "name": "Govee_H805C_A556",
+    "company": "Govee",
+    "rssi": -92,
+    "persistence": 78,
+    "seen_count": 332,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "5D0EB1D8-2B5B-5E34-AA31-046A300AA387",
+    "name": "ZT230885000549F4564",
+    "company": "",
+    "rssi": -77,
+    "persistence": 72,
+    "seen_count": 305,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "D61DB8D3-92CC-18AD-B60B-849FD9A12372",
+    "name": "PR BT DE2F",
+    "company": "0x0000",
+    "rssi": -78,
+    "persistence": 71,
+    "seen_count": 299,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "4553867f-f809-49f4-aefc-e190a1f459f3",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "22a4e311-a097-4517-9b81-cf32af60b982",
+              "description": "Unknown",
+              "properties": [
+                "write",
+                "notify",
+                "indicate"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "B741F13E-7378-0C94-FE8C-7BB62EDD3EEB",
+    "name": "64:db:a0:0c:80:0c",
+    "company": "SelectComfort/SleepNumber",
+    "rssi": -90,
+    "persistence": 60,
+    "seen_count": 254,
+    "gatt": {
+      "services": [
+        {
+          "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+          "description": "Device Information",
+          "characteristics": [
+            {
+              "uuid": "00002a23-0000-1000-8000-00805f9b34fb",
+              "description": "System ID",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "0c800c0000a0db64"
+            },
+            {
+              "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+              "description": "Model Number String",
+              "properties": [
+                "read"
+              ],
+              "value": "SMART Sleep Smart Pump",
+              "value_hex": "534d41525420536c65657020536d6172742050756d70"
+            },
+            {
+              "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+              "description": "Serial Number String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "36343a64623a61303a30633a38303a30630000"
+            },
+            {
+              "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+              "description": "Firmware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "302e342e31643900"
+            },
+            {
+              "uuid": "00002a27-0000-1000-8000-00805f9b34fb",
+              "description": "Hardware Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": "EVT3",
+              "value_hex": "45565433",
+              "value_int": 861165125
+            },
+            {
+              "uuid": "00002a28-0000-1000-8000-00805f9b34fb",
+              "description": "Software Revision String",
+              "properties": [
+                "read"
+              ],
+              "value": null,
+              "value_hex": "302e342e31643900"
+            },
+            {
+              "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+              "description": "Manufacturer Name String",
+              "properties": [
+                "read"
+              ],
+              "value": "Select Comfort/BAM",
+              "value_hex": "53656c65637420436f6d666f72742f42414d"
+            }
+          ]
+        },
+        {
+          "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee0",
+          "description": "Unknown",
+          "characteristics": [
+            {
+              "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee1",
+              "description": "Unknown",
+              "properties": [
+                "notify"
+              ],
+              "value": null
+            },
+            {
+              "uuid": "ffffd1fd-388d-938b-344a-939d1f6efee2",
+              "description": "Unknown",
+              "properties": [
+                "write-without-response"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ],
+      "error": null
+    }
+  },
+  {
+    "addr": "0572A892-ACFA-1F78-0050-43CB2FE5A5ED",
+    "name": "ihoment_H5080_D767",
+    "company": "0x8802",
+    "rssi": -92,
+    "persistence": 59,
+    "seen_count": 251,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  },
+  {
+    "addr": "24CC0B90-D5A0-1D99-D1A4-FD9312C9F9BD",
+    "name": "",
+    "company": "0x82A8",
+    "rssi": -91,
+    "persistence": 57,
+    "seen_count": 242,
+    "gatt": {
+      "services": [],
+      "error": "Not in range during scan"
+    }
+  },
+  {
+    "addr": "5F379693-F678-196E-BE88-7765BF772DA1",
+    "name": "Black Clip",
+    "company": "Apple",
+    "rssi": -68,
+    "persistence": 51,
+    "seen_count": 215,
+    "gatt": {
+      "services": [],
+      "error": "Connection timed out"
+    }
+  }
+]

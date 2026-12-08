@@ -24,8 +24,13 @@ interface ExtractedPart {
   objectFile: string;
   vertexCount: number;
   faceCount: number;
-  /** 3x4 affine transform as 12 floats (row-major: m00 m01 m02 m03 m10 ...) */
+  /** Build-item transform — where this part sits on the print plate.
+   *  3x4 affine as 12 floats (row-major: m00 m01 m02 m10 m11 m12 m20 m21 m22 tx ty tz) */
   transform: number[];
+  /** Assemble-item transform from model_settings.config <assemble> block — where
+   *  this part sits in the FINAL ASSEMBLED model (Bambu Studio's "Overview" view).
+   *  Same 12-float format as transform. Undefined if no assemble metadata. */
+  assembleTransform?: number[];
 }
 
 export interface ThreeMfManifest {
@@ -151,6 +156,22 @@ function parseBuildItems(rootModelXml: string): Map<number, { objectId: number; 
   return items;
 }
 
+/** Parse assemble-item transforms from model_settings.config <assemble> block.
+ *  Returns objectId → 12-float transform. This is Bambu Studio's "Overview" pose. */
+function parseAssembleItems(settingsXml: string): Map<number, number[]> {
+  const items = new Map<number, number[]>();
+  const assembleMatch = settingsXml.match(/<assemble>([\s\S]*?)<\/assemble>/);
+  if (!assembleMatch) return items;
+  const itemRegex = /<assemble_item\s+object_id="(\d+)"[^>]*?transform="([^"]+)"/g;
+  let m;
+  while ((m = itemRegex.exec(assembleMatch[1])) !== null) {
+    const objectId = parseInt(m[1]);
+    const transform = m[2].split(/\s+/).map(Number);
+    items.set(objectId, transform);
+  }
+  return items;
+}
+
 /** Parse component references from root model to resolve objectId → model file */
 function parseComponents(rootModelXml: string): Map<number, { path: string; transform: number[] }[]> {
   const objects = new Map<number, { path: string; transform: number[] }[]>();
@@ -192,6 +213,7 @@ export async function extract3mf(filePath: string, cacheKey?: string): Promise<T
 
   const buildItems = parseBuildItems(rootXml);
   const components = parseComponents(rootXml);
+  const assembleItems = parseAssembleItems(settingsXml);
 
   const parts: ExtractedPart[] = [];
   const stlBuffers = new Map<number, Uint8Array>();
@@ -219,12 +241,16 @@ export async function extract3mf(filePath: string, cacheKey?: string): Promise<T
       const stlBuf = meshToSTLBuffer(mesh.vertices, mesh.faces);
       stlBuffers.set(partIdx, stlBuf);
 
+      // Assemble-item is keyed by the TOP-LEVEL objectId (item.objectId), not the leaf
+      const assembleTransform = assembleItems.get(item.objectId);
+
       parts.push({
         name,
         objectFile: comp.path,
         vertexCount: mesh.vertices.length,
         faceCount: mesh.faces.length,
         transform: item.transform,
+        ...(assembleTransform ? { assembleTransform } : {}),
       });
 
       partIdx++;

@@ -6,6 +6,7 @@ config({ path: join(import.meta.dir, "../../..", ".env") });
 
 import { createMqttClient } from "./services/mqtt";
 import { initDb } from "./services/db";
+import { setUsageRecorder, createDbUsageRecorder } from "./services/ai-usage";
 import { loadDerivedEntities } from "./services/entity-loader";
 import { loadDerivedComponents } from "./services/component-loader";
 import { loadViewsIntoRegistry, seedBuiltInViews } from "./services/view-loader";
@@ -40,6 +41,7 @@ import { createProtectClientFromEnv } from "./skills/network/protect-client";
 import { createProwlarrClientFromEnv } from "./skills/media/prowlarr-client";
 import { createReadarrClientFromEnv } from "./skills/media/readarr-client";
 import { createTransmissionClientFromEnv } from "./skills/media/transmission-client";
+import { startTorrentScreener } from "./skills/maintenance/torrent-screener";
 import { createAudiobookshelfClientFromEnv } from "./skills/media/audiobookshelf-client";
 import { autoPopulateChannels, pushLineup } from "./skills/network/synthetic-hdhr";
 import { initEpgService } from "./services/epg";
@@ -73,6 +75,9 @@ async function main() {
   // Initialize database
   const db = initDb();
   console.log("  ✓ Database initialized");
+
+  // Record every LLM call (model, feature, tokens) so usage can be reviewed at GET /api/ai/usage
+  setUsageRecorder(createDbUsageRecorder(db));
 
   // Load persisted derived entities into the registry
   await loadDerivedEntities(db);
@@ -258,15 +263,16 @@ async function main() {
   // Bambu Lab printer
   const bambuClient = createBambuClientFromEnv();
   if (bambuClient) {
+    // Register once: the client keeps its callbacks across connect() calls.
+    bambuClient.onStatus((status) => {
+      publish("home/printer/status", {
+        ...status,
+        timestamp: new Date().toISOString(),
+      });
+    });
     try {
       await bambuClient.connect();
       bambuClient.requestFullStatus();
-      bambuClient.onStatus((status) => {
-        publish("home/printer/status", {
-          ...status,
-          timestamp: new Date().toISOString(),
-        });
-      });
       services.bambu = bambuClient;
       console.log("  ✓ Bambu Lab X1C connected");
     } catch (err) {
@@ -392,6 +398,7 @@ async function main() {
       const ok = await transmissionClient.test();
       if (ok) {
         services.transmission = transmissionClient;
+        startTorrentScreener(transmissionClient);
         console.log("  ✓ Transmission connected");
       } else {
         console.log("  ⚠ Transmission configured but not responding");
@@ -432,23 +439,38 @@ async function main() {
   // --- Audiobook import fallback ---
   // Every 5 minutes, check if there are completed audiobook downloads that Readarr
   // hasn't imported, and move them to the Audiobookshelf library directly.
+  //
+  // AUDIOBOOK_DEST (/audiobooks) is NAS-backed (/mnt/nas/plex-library/Audiobooks).
+  // Deliberately uses fs/promises here, not the *Sync functions (2026-10-01):
+  // Bun's JS execution is single-threaded, and the NAS mounts are `hard` NFS —
+  // a sync fs call that blocks on an unreachable NFS server freezes the entire
+  // event loop, taking the whole Maisie API down (dashboard, MQTT, everything)
+  // for as long as the NAS is unreachable, not just this audiobook feature.
+  // Async calls just leave this one task's promise pending instead.
+  // `running` guards against overlapping runs piling up if one tick is still
+  // stuck on a hung NAS call when the next 5-minute tick fires.
   const AUDIOBOOK_SRC = "/transmission-data/completed/readarr";
   const AUDIOBOOK_DEST = "/audiobooks";
+  let audiobookImportRunning = false;
   setInterval(async () => {
+    if (audiobookImportRunning) return;
+    audiobookImportRunning = true;
     try {
-      const { readdirSync, statSync, mkdirSync, renameSync, existsSync } = await import("fs");
+      const { readdir, stat, rename, access } = await import("fs/promises");
       const { join } = await import("path");
-      if (!existsSync(AUDIOBOOK_SRC)) return;
-      const entries = readdirSync(AUDIOBOOK_SRC);
+      const exists = (p: string) => access(p).then(() => true).catch(() => false);
+
+      if (!(await exists(AUDIOBOOK_SRC))) return;
+      const entries = await readdir(AUDIOBOOK_SRC);
       for (const entry of entries) {
         const src = join(AUDIOBOOK_SRC, entry);
-        const stat = statSync(src);
+        const st = await stat(src);
         // Only move items older than 10 minutes (give Readarr time to import first)
-        if (Date.now() - stat.mtimeMs < 10 * 60_000) continue;
+        if (Date.now() - st.mtimeMs < 10 * 60_000) continue;
         const dest = join(AUDIOBOOK_DEST, entry);
-        if (existsSync(dest)) continue;
+        if (await exists(dest)) continue;
         try {
-          renameSync(src, dest);
+          await rename(src, dest);
           console.log(`[audiobook] Moved to Audiobookshelf: ${entry}`);
         } catch {
           // Cross-device move — try copy via spawn
@@ -458,6 +480,9 @@ async function main() {
         }
       }
     } catch { /* source dir doesn't exist yet or other transient error */ }
+    finally {
+      audiobookImportRunning = false;
+    }
   }, 5 * 60_000);
 
   // --- Reconnection loop ---
@@ -537,12 +562,6 @@ async function main() {
       try {
         await bambuClient.connect();
         bambuClient.requestFullStatus();
-        bambuClient.onStatus((status) => {
-          publish("home/printer/status", {
-            ...status,
-            timestamp: new Date().toISOString(),
-          });
-        });
         services.bambu = bambuClient;
         console.log("[reconnect] ✓ Bambu Lab X1C reconnected");
       } catch { /* still down */ }
@@ -563,46 +582,61 @@ async function main() {
   // 15 min). A fixed interval can keep hitting it and resetting the window,
   // locking us out indefinitely. Exponential backoff gives the window time
   // to clear: 2 min → 4 → 8 → 16 → 30 (cap), reset to 2 on success.
+  //
+  // Key invariant: both clients share /api/auth/login on the same UDM, so
+  // they share the same rate-limit budget. Per cycle:
+  //   1. Try session restore first (free — no login, no rate-limit cost).
+  //   2. If restore fails, attempt ONE login (Protect first, then UniFi).
+  //   3. If that login 429s, skip the second client entirely this cycle.
   const UNIFI_BACKOFF_MIN = 2 * 60 * 1000;   // 2 min
   const UNIFI_BACKOFF_MAX = 30 * 60 * 1000;  // 30 min
 
   function scheduleUnifiReconnect(delay: number) {
     setTimeout(async () => {
       let nextDelay = delay;
+      let got429 = false;
 
-      // UniFi Protect
+      // UniFi Protect — try session restore first, login only if needed
       if (!services.protect && protectClient) {
         try {
-          await protectClient.login();
+          const restored = await protectClient.tryRestoreSession();
+          if (!restored) await protectClient.login();
           services.protect = protectClient;
           console.log("[reconnect] ✓ UniFi Protect reconnected");
           nextDelay = UNIFI_BACKOFF_MIN; // reset on success
         } catch (err) {
           const msg = String(err);
-          const is429 = msg.includes("429") || msg.includes("Too Many");
+          got429 = msg.includes("429") || msg.includes("Too Many");
           const next = Math.min(delay * 2, UNIFI_BACKOFF_MAX);
-          if (is429) {
+          if (got429) {
             console.warn(`[reconnect] UniFi Protect 429 — backing off to ${next / 60000}m`);
           }
           nextDelay = next;
         }
       }
 
-      // UniFi (same UDM controller, same rate limit)
+      // UniFi Network — skip if Protect already burned a 429 this cycle.
+      // Both clients hit the same /api/auth/login on the same UDM; one 429
+      // means the budget is spent for this window.
       if (!services.unifi && unifiClient) {
-        try {
-          await unifiClient.login();
-          services.unifi = unifiClient;
-          console.log("[reconnect] ✓ UniFi reconnected");
-          nextDelay = UNIFI_BACKOFF_MIN; // reset on success
-        } catch (err) {
-          const msg = String(err);
-          const is429 = msg.includes("429") || msg.includes("Too Many");
-          const next = Math.min(delay * 2, UNIFI_BACKOFF_MAX);
-          if (is429) {
-            console.warn(`[reconnect] UniFi 429 — backing off to ${next / 60000}m`);
+        if (got429) {
+          console.warn("[reconnect] Skipping UniFi login — UDM rate-limited this cycle");
+        } else {
+          try {
+            const restored = await unifiClient.tryRestoreSession();
+            if (!restored) await unifiClient.login();
+            services.unifi = unifiClient;
+            console.log("[reconnect] ✓ UniFi reconnected");
+            nextDelay = UNIFI_BACKOFF_MIN; // reset on success
+          } catch (err) {
+            const msg = String(err);
+            const is429 = msg.includes("429") || msg.includes("Too Many");
+            const next = Math.min(delay * 2, UNIFI_BACKOFF_MAX);
+            if (is429) {
+              console.warn(`[reconnect] UniFi 429 — backing off to ${next / 60000}m`);
+            }
+            nextDelay = Math.max(nextDelay, next); // take the longer delay
           }
-          nextDelay = Math.max(nextDelay, next); // take the longer delay
         }
       }
 

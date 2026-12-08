@@ -33,6 +33,14 @@ body {
   overflow-x: hidden;
 }
 
+/* Full-bleed variant for content-heavy pages (3D model viewer, cameras, etc.)
+   Removes the 1400px constraint so the page can use the full viewport width.
+   Child pages should also set their own max-width to none to opt in. */
+.dashboard.dashboard--full {
+  max-width: none;
+  padding: 1rem 1.25rem;
+}
+
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -950,13 +958,17 @@ body {
 /* ── Model Viewer Page ────────────────────────────────────── */
 
 .mvp-page {
-  max-width: 1400px;
-  margin: 0 auto;
+  /* Opt into full-bleed: parent wrapper sets dashboard--full to remove the
+     1400px constraint at the outer level; we remove our own here too. */
+  max-width: none;
+  margin: 0;
 }
 
 .mvp-layout {
   display: flex;
-  height: calc(100vh - 140px);
+  /* Full-bleed parent has tighter padding; reserve only header + small breathing
+     room. Previously 140px which left visible dead space at the bottom. */
+  height: calc(100vh - 110px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;

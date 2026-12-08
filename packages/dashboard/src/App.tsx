@@ -251,7 +251,7 @@ export function App() {
 
   if (page === "model-viewer" || page.startsWith("model-viewer/")) {
     return (
-      <div className="dashboard">
+      <div className="dashboard dashboard--full">
         <Suspense fallback={pageFallback}>
           <ModelViewerPage onBack={() => navigate("dashboard")} />
         </Suspense>

@@ -72,6 +72,21 @@ export const nightlyRuns = sqliteTable("nightly_runs", {
   spaceRecoveredBytes: integer("space_recovered_bytes").default(0),
 });
 
+// One row per LLM API call (successful or failed). Powers GET /api/ai/usage so
+// we can see which feature uses which model before choosing replacements.
+export const aiUsage = sqliteTable("ai_usage", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  timestamp: text("timestamp").notNull(), // ISO 8601, UTC
+  feature: text("feature").notNull(), // e.g. event:inform, chat, calibre-series, dedup
+  provider: text("provider").notNull(),
+  model: text("model").notNull(),
+  inputTokens: integer("input_tokens").notNull().default(0),
+  outputTokens: integer("output_tokens").notNull().default(0),
+  status: text("status").notNull(), // ok | error
+  errorMessage: text("error_message"),
+  durationMs: integer("duration_ms"),
+});
+
 export const ps4Apps = sqliteTable("ps4_apps", {
   titleId: text("title_id").primaryKey(),
   title: text("title").notNull(),
@@ -106,6 +121,8 @@ export const libraryChannels = sqliteTable("library_channels", {
 export const nightlyFiles = sqliteTable("nightly_files", {
   filePath: text("file_path").primaryKey(),
   status: text("status").notNull().default("pending"),
+  section: text("section"),
+  priority: integer("priority"),
   originalSizeBytes: integer("original_size_bytes"),
   cleanedSizeBytes: integer("cleaned_size_bytes"),
   actions: text("actions").default("[]"),
@@ -236,6 +253,21 @@ export const cardTemplates = sqliteTable('card_templates', {
   config: text('config').notNull().default('{}'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 })
+
+export const dedupDecisions = sqliteTable("dedup_decisions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  plexMetadataId: integer("plex_metadata_id").notNull(),
+  title: text("title").notNull(),
+  year: integer("year"),
+  verdict: text("verdict").notNull(), // "delete" | "keep_all" | "flag"
+  source: text("source").notNull(),   // "deterministic" | "pattern" | "llm" | "fallback"
+  keepFile: text("keep_file"),
+  deleteFiles: text("delete_files").notNull().default("[]"), // JSON string[]
+  reason: text("reason").notNull(),
+  decidedAt: text("decided_at").notNull(),
+  deletedAt: text("deleted_at"),      // null if dry run or keep_all/flag
+  spaceReclaimedBytes: integer("space_reclaimed_bytes").default(0),
+});
 
 export const dockerServices = sqliteTable("docker_services", {
   service: text("service").primaryKey(),

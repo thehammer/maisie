@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getStatus as getNightlyStatus, manualStart as nightlyStart, manualStop as nightlyStop } from "../skills/maintenance/nightly-runner";
+import { isNightlyEnabled, getStatus as getNightlyStatus, manualStart as nightlyStart, manualStop as nightlyStop } from "../skills/maintenance/nightly-runner";
 import {
   getDockerUpgradesStatus,
   triggerDockerUpgradeCheck,
@@ -18,6 +18,7 @@ export function createMaintenanceRouter(_services: Pick<Services, "db">) {
     try {
       const result = await nightlyStart();
       if (!result.started) {
+        if (!isNightlyEnabled()) return c.json({ started: false, error: result.reason }, 409);
         return c.json({ error: result.reason }, 409);
       }
       return c.json({ ok: true });

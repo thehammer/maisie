@@ -1,3 +1,5 @@
+import { recordAiUsage, errorText } from "./ai-usage";
+
 interface AnthropicConfig {
   apiKey: string;
 }
@@ -13,6 +15,8 @@ interface CompletionOptions {
   maxTokens?: number;
   temperature?: number;
   system?: string;
+  /** Which Maisie feature is making the call — recorded in ai_usage. */
+  feature?: string;
 }
 
 interface CompletionResponse {
@@ -32,22 +36,53 @@ export function createAnthropicClient(config: AnthropicConfig) {
     if (options.temperature !== undefined) body.temperature = options.temperature;
     if (options.system) body.system = options.system;
 
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": config.apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify(body),
-    });
+    const feature = options.feature ?? "unspecified";
+    const requestedModel = String(body.model);
+    const startedAt = Date.now();
+    const track = (
+      status: "ok" | "error",
+      extra: { model?: string; inputTokens?: number; outputTokens?: number; error?: unknown } = {},
+    ) =>
+      recordAiUsage({
+        feature,
+        provider: "anthropic",
+        model: extra.model ?? requestedModel,
+        inputTokens: extra.inputTokens ?? 0,
+        outputTokens: extra.outputTokens ?? 0,
+        status,
+        errorMessage: extra.error === undefined ? undefined : errorText(extra.error),
+        durationMs: Date.now() - startedAt,
+      });
+
+    let res: Response;
+    try {
+      res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": config.apiKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (err) {
+      track("error", { error: err });
+      throw err;
+    }
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Anthropic API ${res.status}: ${text}`);
+      const err = new Error(`Anthropic API ${res.status}: ${text}`);
+      track("error", { error: err });
+      throw err;
     }
 
     const json = await res.json() as any;
+    track("ok", {
+      model: json.model,
+      inputTokens: json.usage?.input_tokens || 0,
+      outputTokens: json.usage?.output_tokens || 0,
+    });
     const textBlock = json.content?.find((b: any) => b.type === "text");
 
     return {

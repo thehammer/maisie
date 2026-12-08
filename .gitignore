@@ -20,3 +20,10 @@ data/
 
 # Mosquitto password hashes live only on the host; create with mosquitto_passwd
 config/mosquitto.passwd
+
+# local junk and captured device data
+.env.bak-*
+.DS_Store
+__pycache__/
+scripts/ble-govee-capture.jsonl
+scripts/ble-monitor-state.json

@@ -29,7 +29,10 @@ export function createBambuClient(config: {
   host: string;
   serial: string;
   accessCode: string;
+  /** Override for tests; defaults to mqtt.connect. */
+  mqttConnect?: typeof mqtt.connect;
 }): BambuClient {
+  const mqttConnect = config.mqttConnect ?? mqtt.connect;
   let client: MqttClient | null = null;
   let lastStatus: BambuPrintStatus | null = null;
   let statusCallbacks: ((status: BambuPrintStatus) => void)[] = [];
@@ -70,10 +73,28 @@ export function createBambuClient(config: {
     };
   }
 
+  function endClient(c: MqttClient) {
+    c.removeAllListeners();
+    // Swallow late errors emitted while tearing down.
+    c.on("error", () => {});
+    c.end(true);
+  }
+
+  function disposeClient() {
+    if (client) {
+      endClient(client);
+      client = null;
+    }
+  }
+
   return {
     connect(): Promise<void> {
+      // Never leave a previous client behind: each one would keep reconnecting
+      // (and logging) forever.
+      disposeClient();
+
       return new Promise((resolve, reject) => {
-        client = mqtt.connect(`mqtts://${config.host}:8883`, {
+        const attempt = mqttConnect(`mqtts://${config.host}:8883`, {
           username: "bblp",
           password: config.accessCode,
           rejectUnauthorized: false,
@@ -81,20 +102,37 @@ export function createBambuClient(config: {
           connectTimeout: 10000,
           reconnectPeriod: 30000,
         });
+        client = attempt;
 
-        client.on("connect", () => {
-          const topic = `device/${config.serial}/report`;
-          client!.subscribe(topic, (err) => {
+        let settled = false;
+        const fail = (err: Error) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          console.warn(`[bambu] Connect failed: ${err.message}`);
+          if (client === attempt) client = null;
+          endClient(attempt);
+          reject(err);
+        };
+
+        const timer = setTimeout(() => fail(new Error("Connection timeout")), 15000);
+
+        attempt.on("connect", () => {
+          // Fires again on each auto-reconnect after a successful connect;
+          // always re-subscribe, but only settle once.
+          attempt.subscribe(`device/${config.serial}/report`, (err) => {
             if (err) {
-              reject(err);
-            } else {
+              fail(err);
+            } else if (!settled) {
+              settled = true;
+              clearTimeout(timer);
               console.log(`[bambu] Connected and subscribed to ${config.serial}`);
               resolve();
             }
           });
         });
 
-        client.on("message", (_topic, message) => {
+        attempt.on("message", (_topic, message) => {
           try {
             const data = JSON.parse(message.toString());
             const status = parseStatus(data);
@@ -109,19 +147,16 @@ export function createBambuClient(config: {
           }
         });
 
-        client.on("error", (err) => {
-          console.error("[bambu] MQTT error:", err.message);
+        attempt.on("error", (err) => {
+          // Before settling, the failure is reported once via fail(); after a
+          // successful connect, mqtt.js retries quietly.
+          if (!settled) fail(err);
         });
-
-        setTimeout(() => reject(new Error("Connection timeout")), 15000);
       });
     },
 
     disconnect() {
-      if (client) {
-        client.end();
-        client = null;
-      }
+      disposeClient();
     },
 
     getStatus(): BambuPrintStatus | null {
