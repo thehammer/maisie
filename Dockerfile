@@ -58,7 +58,8 @@ COPY packages/tokyo-streamer/package.json packages/tokyo-streamer/
 COPY packages/ssdp-advertiser/package.json packages/ssdp-advertiser/
 
 # Docker CLI for calibredb exec into sibling container
-RUN apk add --no-cache docker-cli
+# ffmpeg/ffprobe + mkvtoolnix for nightly media cleaner
+RUN apk add --no-cache docker-cli ffmpeg mkvtoolnix
 
 # Install deps (full install to match lockfile)
 RUN bun install
