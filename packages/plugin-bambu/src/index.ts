@@ -3,8 +3,12 @@ import * as actionDefs from './actions'
 import * as eventDefs from './events'
 import { setClient } from './actions'
 import { createBambuClientFromEnv } from './client'
+import type { BambuClient } from './client'
 
 export { setClient }
+
+// The client created in init(), so shutdown() disconnects the same instance.
+let activeClient: BambuClient | null = null
 
 const plugin: MaisiePlugin = {
   name: 'bambu',
@@ -25,6 +29,7 @@ const plugin: MaisiePlugin = {
       core.log('bambu', 'warn', 'BAMBU_HOST/SERIAL/ACCESS_CODE not configured — printer actions unavailable')
       return
     }
+    activeClient = client
     setClient(client)
     try {
       await client.connect()
@@ -35,8 +40,8 @@ const plugin: MaisiePlugin = {
   },
 
   async shutdown() {
-    const client = createBambuClientFromEnv()
-    if (client) client.disconnect()
+    activeClient?.disconnect()
+    activeClient = null
     setClient(null)
   },
 

@@ -103,6 +103,20 @@ function migrate(sqlite: Database) {
       space_recovered_bytes INTEGER DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS ai_usage (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      timestamp TEXT NOT NULL,
+      feature TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      model TEXT NOT NULL,
+      input_tokens INTEGER NOT NULL DEFAULT 0,
+      output_tokens INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL,
+      error_message TEXT,
+      duration_ms INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_usage_timestamp ON ai_usage (timestamp);
+
     CREATE TABLE IF NOT EXISTS ps4_apps (
       title_id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
@@ -139,6 +153,8 @@ function migrate(sqlite: Database) {
     CREATE TABLE IF NOT EXISTS nightly_files (
       file_path TEXT PRIMARY KEY,
       status TEXT NOT NULL DEFAULT 'pending',
+      section TEXT,
+      priority INTEGER,
       original_size_bytes INTEGER,
       cleaned_size_bytes INTEGER,
       actions TEXT DEFAULT '[]',
@@ -327,6 +343,21 @@ function migrate(sqlite: Database) {
       document TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS dedup_decisions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      plex_metadata_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      year INTEGER,
+      verdict TEXT NOT NULL,
+      source TEXT NOT NULL,
+      keep_file TEXT,
+      delete_files TEXT NOT NULL DEFAULT '[]',
+      reason TEXT NOT NULL,
+      decided_at TEXT NOT NULL,
+      deleted_at TEXT,
+      space_reclaimed_bytes INTEGER DEFAULT 0
+    );
   `);
 
   // Column migrations — ALTER TABLE ADD COLUMN for columns added after initial release
@@ -340,4 +371,6 @@ function migrate(sqlite: Database) {
   addColumnIfMissing("library_channels", "icon_url", "TEXT");
   addColumnIfMissing("ble_devices", "node_rssi", "TEXT DEFAULT '{}'");
   addColumnIfMissing("ble_devices", "estimated_room", "TEXT");
+  addColumnIfMissing("nightly_files", "section", "TEXT");
+  addColumnIfMissing("nightly_files", "priority", "INTEGER");
 }

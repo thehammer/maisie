@@ -86,6 +86,15 @@ export function createTransmissionClient(config: TransmissionConfig) {
       return { id: added?.id || 0, name: added?.name || "Unknown" };
     },
 
+    async getTorrents(fields: string[]): Promise<any[]> {
+      const result = await rpc("torrent-get", { fields });
+      return result?.torrents ?? [];
+    },
+
+    async removeTorrent(id: number, deleteLocalData = false): Promise<void> {
+      await rpc("torrent-remove", { ids: [id], "delete-local-data": deleteLocalData });
+    },
+
     async test(): Promise<boolean> {
       try {
         await rpc("session-get");

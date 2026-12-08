@@ -5,12 +5,54 @@ import {
   isPrimeAvailable,
   getPrimeLineup,
   fetchPrimeLineup,
+  fetchPrimeInfo,
+  getPrimeDeviceAuth,
   streamFromPrime,
   startPrimeRefresh,
 } from "./prime-proxy";
 import { generateXmltv, OTA_NAMES, type EpgChannel } from "./epg";
 
 const PORT = Number(process.env.PORT) || 5004;
+
+// --- Stream event log ---
+// Ring buffer of stream lifecycle events. Captures tune, episode transitions,
+// client disconnects, and re-resolves so we can diagnose looping behaviour.
+
+type StreamEventType =
+  | "tune"
+  | "resolve"
+  | "resolve_failed"
+  | "episode_start"
+  | "prefetch_start"
+  | "prefetch_ready"
+  | "prefetch_fail"
+  | "stream_error"
+  | "episode_end"
+  | "client_disconnect";
+
+interface StreamEvent {
+  ts: string;
+  channel: string;
+  viewerId: number;
+  type: StreamEventType;
+  data?: Record<string, unknown>;
+}
+
+const STREAM_EVENT_LOG: StreamEvent[] = [];
+const MAX_STREAM_EVENTS = 500;
+
+function logStreamEvent(
+  channel: string,
+  viewerId: number,
+  type: StreamEventType,
+  data?: Record<string, unknown>,
+) {
+  const event: StreamEvent = { ts: new Date().toISOString(), channel, viewerId, type, data };
+  STREAM_EVENT_LOG.push(event);
+  if (STREAM_EVENT_LOG.length > MAX_STREAM_EVENTS) STREAM_EVENT_LOG.shift();
+  const extra = data ? " " + JSON.stringify(data) : "";
+  console.log(`[stream-event] ch=${channel} viewer=${viewerId} type=${type}${extra}`);
+}
 const DEVICE_ID = process.env.DEVICE_ID || "MAISIE01";
 const DEVICE_NAME = process.env.DEVICE_NAME || "The Estate TV";
 const TUNER_COUNT = Number(process.env.TUNER_COUNT) || 7;
@@ -118,6 +160,8 @@ async function buildLineup() {
 const app = new Hono();
 
 // HDHomeRun discovery
+// Use the real PRIME's DeviceAuth so Plex can fetch guide data directly from SiliconDust's API.
+// Without this, Plex calls SiliconDust with "maisie" and gets nothing back.
 app.get("/discover.json", (c) => {
   const host = c.req.header("host") || `localhost:${PORT}`;
   const baseUrl = `http://${host}`;
@@ -128,7 +172,7 @@ app.get("/discover.json", (c) => {
     FirmwareName: "maisie-synthetic-hdhr",
     FirmwareVersion: "3.0.0",
     DeviceID: DEVICE_ID,
-    DeviceAuth: "maisie",
+    DeviceAuth: getPrimeDeviceAuth() || "maisie",
     BaseURL: baseUrl,
     LineupURL: `${baseUrl}/lineup.json`,
     TunerCount: TUNER_COUNT,
@@ -184,6 +228,8 @@ function streamLibrary(channelNumber: string): Response {
   let cancelled = false;
   const viewerId = Date.now(); // unique per viewer to avoid stream ID collisions
 
+  logStreamEvent(channelNumber, viewerId, "tune");
+
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       const enqueue = (chunk: Uint8Array): boolean => {
@@ -219,6 +265,13 @@ function streamLibrary(channelNumber: string): Response {
             console.log(
               `[library:${channelNumber}] Switching to prefetched: ${ep.title} S${ep.seasonNumber}E${ep.episodeNumber}`,
             );
+            logStreamEvent(channelNumber, viewerId, "episode_start", {
+              source: "prefetch",
+              title: ep.title,
+              season: ep.seasonNumber,
+              episode: ep.episodeNumber,
+              remainingSecs: Math.floor(remainingMs / 1000),
+            });
             currentReader = prefetched.reader;
             prefetched = null;
           } else {
@@ -228,6 +281,7 @@ function streamLibrary(channelNumber: string): Response {
             );
             if (!npRes.ok) {
               console.error(`[library:${channelNumber}] Schedule resolution failed: ${npRes.status}`);
+              logStreamEvent(channelNumber, viewerId, "resolve_failed", { status: npRes.status });
               break;
             }
             const np = (await npRes.json()) as {
@@ -243,23 +297,48 @@ function streamLibrary(channelNumber: string): Response {
               `[library:${channelNumber}] Playing: ${np.episode.title} S${np.episode.seasonNumber}E${np.episode.episodeNumber} ` +
               `(offset ${np.offsetSeconds}s, ~${remainingSec}s remaining)`,
             );
+            logStreamEvent(channelNumber, viewerId, "resolve", {
+              title: np.episode.title,
+              season: np.episode.seasonNumber,
+              episode: np.episode.episodeNumber,
+              offsetSecs: np.offsetSeconds,
+              remainingSecs: remainingSec,
+              durationSecs: Math.floor(np.episode.durationMs / 1000),
+            });
 
             const currentId = `lib-${channelNumber}-${viewerId}`;
             const streamUrl = `${np.streamUrl}&id=${currentId}`;
             const stream = await fetch(streamUrl);
             if (!stream.ok || !stream.body) {
               console.error(`[library:${channelNumber}] Tokyo stream unavailable`);
+              logStreamEvent(channelNumber, viewerId, "stream_error", { reason: "tokyo_unavailable" });
               break;
             }
+            logStreamEvent(channelNumber, viewerId, "episode_start", {
+              source: "resolve",
+              title: np.episode.title,
+              season: np.episode.seasonNumber,
+              episode: np.episode.episodeNumber,
+              offsetSecs: np.offsetSeconds,
+              remainingSecs: remainingSec,
+            });
             currentReader = stream.body.getReader();
           }
 
-          // Start prefetch for next episode after a short delay
+          // Start prefetch for next episode 90s before the current one ends.
+          // Firing too early (e.g. 2s after start) leaves the HTTP connection to
+          // tokyo-streamer open for potentially 10-15 minutes, which goes stale
+          // and produces a 4-second burst then drops — exactly the "went back" bug.
+          const PREFETCH_LEAD_MS = 90_000;
+          const prefetchDelay = Math.max(2_000, remainingMs - PREFETCH_LEAD_MS);
           const prefetchAbort = new AbortController();
           const prefetchTimer = setTimeout(async () => {
             if (cancelled || prefetchAbort.signal.aborted) return;
             try {
               const futureMs = Date.now() + remainingMs + 1000;
+              logStreamEvent(channelNumber, viewerId, "prefetch_start", {
+                inSecs: Math.floor(Math.min(remainingMs, PREFETCH_LEAD_MS) / 1000),
+              });
               const nextRes = await fetch(
                 `${MAISIE_URL}/api/library-channels/${channelNumber}/now-playing?at=${futureMs}`,
               );
@@ -288,18 +367,29 @@ function streamLibrary(channelNumber: string): Response {
                 episode: next.episode,
                 remainingMs: next.remainingMs,
               };
+              logStreamEvent(channelNumber, viewerId, "prefetch_ready", {
+                title: next.episode.title,
+                season: next.episode.seasonNumber,
+                episode: next.episode.episodeNumber,
+                offsetSecs: next.offsetSeconds,
+              });
             } catch (err) {
               if (!prefetchAbort.signal.aborted) {
                 console.error(`[library:${channelNumber}] Prefetch failed: ${err}`);
+                logStreamEvent(channelNumber, viewerId, "prefetch_fail", { error: String(err) });
               }
             }
-          }, 2000);
+          }, prefetchDelay);
 
           // Pipe current episode
           await pipeReader(currentReader);
 
           clearTimeout(prefetchTimer);
           if (cancelled) break;
+
+          logStreamEvent(channelNumber, viewerId, "episode_end", {
+            hadPrefetch: !!prefetched,
+          });
 
           if (!prefetched) {
             prefetchAbort.abort();
@@ -308,6 +398,7 @@ function streamLibrary(channelNumber: string): Response {
           // No sleep — loop immediately
         } catch (err) {
           console.error(`[library:${channelNumber}] Stream error: ${err}`);
+          logStreamEvent(channelNumber, viewerId, "stream_error", { error: String(err) });
           break;
         }
       }
@@ -322,6 +413,7 @@ function streamLibrary(channelNumber: string): Response {
     },
     cancel() {
       cancelled = true;
+      logStreamEvent(channelNumber, viewerId, "client_disconnect");
     },
   });
 
@@ -384,6 +476,19 @@ app.get("/xmltv.xml", async (c) => {
 // --- Management API ---
 
 app.get("/api/lineup", (c) => c.json(channels));
+
+// Stream event log — returns recent events, newest first.
+// ?channel=20001  filter to one channel
+// ?limit=100      max events to return (default 100, max 500)
+app.get("/api/stream-events", (c) => {
+  const ch = c.req.query("channel");
+  const limit = Math.min(Number(c.req.query("limit") || 100), MAX_STREAM_EVENTS);
+  const events = ch
+    ? STREAM_EVENT_LOG.filter((e) => e.channel === ch)
+    : STREAM_EVENT_LOG;
+  return c.json(events.slice(-limit).reverse());
+});
+
 app.get("/api/health", (c) =>
   c.json({
     status: "ok",
@@ -421,8 +526,9 @@ startPrimeRefresh(60 * 60 * 1000);
 
 // Build initial lineup (PRIME + cameras from Maisie)
 async function startup() {
-  // Wait for PRIME lineup to load (startPrimeRefresh fires immediately)
-  await new Promise((r) => setTimeout(r, 3000));
+  // Wait for PRIME lineup to load and DeviceAuth to be fetched
+  // (startPrimeRefresh fires immediately; fetchPrimeInfo runs in parallel)
+  await fetchPrimeInfo();
   await buildLineup();
 
   // Retry until all channel types are present (maisie may still be starting)

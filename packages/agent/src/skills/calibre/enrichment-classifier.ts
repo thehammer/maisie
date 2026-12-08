@@ -31,6 +31,7 @@ export async function classifyGenre(
   const result = await claude.generate({
     schema: z.object({ tags: z.array(z.string()).max(5) }),
     schemaName: "GenreClassification",
+    feature: "calibre-genre",
     model: "claude-haiku-4-5",
     system: `You classify books into genre tags. Available tags: ${CONTROLLED_TAGS.join(", ")}. Return 1-5 tags that best fit the book.`,
     messages: [
@@ -69,6 +70,7 @@ export async function detectSeries(
       index: z.number().nullable(),
     }),
     schemaName: "SeriesDetection",
+    feature: "calibre-series",
     model: "claude-haiku-4-5",
     system: `You detect if a book belongs to a series. Given a book title and other titles by the same author, determine if the book is part of a series. If yes, return the series name and index. If no, return null for both fields.`,
     messages: [
@@ -111,6 +113,7 @@ export async function resolveAmbiguousMatch(
       reasoning: z.string(),
     }),
     schemaName: "AmbiguousMatchResolution",
+    feature: "calibre-match",
     model: "claude-sonnet-4-6",
     system: `You match books to the best candidate from search results. index is 0-based. If no good match exists, set index to null.`,
     messages: [

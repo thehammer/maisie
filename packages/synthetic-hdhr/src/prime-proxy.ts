@@ -12,6 +12,7 @@ export interface PrimeChannel {
 
 let primeLineup: PrimeChannel[] = [];
 let primeAvailable = false;
+let primeDeviceAuth: string | null = null;
 
 export function isPrimeConfigured(): boolean {
   return !!PRIME_HOST;
@@ -23,6 +24,27 @@ export function isPrimeAvailable(): boolean {
 
 export function getPrimeLineup(): PrimeChannel[] {
   return primeLineup;
+}
+
+/** DeviceAuth from the real PRIME — used in synthetic discover.json so Plex gets SiliconDust guide data */
+export function getPrimeDeviceAuth(): string | null {
+  return primeDeviceAuth;
+}
+
+async function fetchPrimeDeviceAuth(): Promise<void> {
+  if (!PRIME_HOST) return;
+  try {
+    const res = await fetch(`http://${PRIME_HOST}/discover.json`);
+    if (!res.ok) return;
+    const data = (await res.json()) as Record<string, unknown>;
+    const auth = data.DeviceAuth as string | undefined;
+    if (auth) {
+      primeDeviceAuth = auth;
+      console.log(`[prime] Fetched DeviceAuth for EPG passthrough`);
+    }
+  } catch (err) {
+    console.error(`[prime] Failed to fetch DeviceAuth: ${err}`);
+  }
 }
 
 export async function fetchPrimeLineup(): Promise<PrimeChannel[]> {
@@ -39,6 +61,10 @@ export async function fetchPrimeLineup(): Promise<PrimeChannel[]> {
     primeAvailable = false;
     return primeLineup; // return stale data if available
   }
+}
+
+export async function fetchPrimeInfo(): Promise<void> {
+  await Promise.all([fetchPrimeDeviceAuth(), fetchPrimeLineup()]);
 }
 
 // Proxy a stream from the real PRIME device.
@@ -88,9 +114,9 @@ export function streamFromPrime(channelNumber: string): Response {
   });
 }
 
-// Refresh lineup periodically
+// Refresh lineup and DeviceAuth periodically
 export function startPrimeRefresh(intervalMs: number = 60 * 60 * 1000) {
   if (!PRIME_HOST) return;
   fetchPrimeLineup();
-  setInterval(fetchPrimeLineup, intervalMs);
+  setInterval(fetchPrimeInfo, intervalMs);
 }

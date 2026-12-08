@@ -2,6 +2,7 @@ import { generateText, generateObject, streamText, stepCountIs } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
+import { recordAiUsage, errorText } from "./ai-usage";
 
 type Provider = "anthropic" | "openai" | "ollama";
 
@@ -23,6 +24,8 @@ interface CompleteOptions {
   maxTokens?: number;
   temperature?: number;
   model?: string;
+  /** Which Maisie feature is making the call — recorded in ai_usage. */
+  feature?: string;
 }
 
 interface CompleteResult {
@@ -39,17 +42,27 @@ interface GenerateOptions<T> extends CompleteOptions {
 }
 
 export function createAiClient(config: AiConfig) {
+  const DEFAULT_MODELS: Record<Provider, string> = {
+    anthropic: "claude-haiku-4-5",
+    openai: "gpt-4o-mini",
+    ollama: "llama3",
+  };
+
+  function resolveModelId(modelOverride?: string): string {
+    return modelOverride ?? config.model ?? DEFAULT_MODELS[config.provider];
+  }
+
   function getModel(modelOverride?: string) {
-    const modelId = modelOverride ?? config.model;
+    const modelId = resolveModelId(modelOverride);
 
     if (config.provider === "anthropic") {
       const anthropic = createAnthropic({ apiKey: config.apiKey });
-      return anthropic(modelId ?? "claude-haiku-4-5");
+      return anthropic(modelId);
     }
 
     if (config.provider === "openai") {
       const openai = createOpenAI({ apiKey: config.apiKey });
-      return openai(modelId ?? "gpt-4o-mini");
+      return openai(modelId);
     }
 
     // ollama — use openai-compatible endpoint
@@ -57,7 +70,26 @@ export function createAiClient(config: AiConfig) {
       baseURL: config.baseURL ?? "http://localhost:11434/v1",
       apiKey: "ollama",
     });
-    return ollama(modelId ?? "llama3");
+    return ollama(modelId);
+  }
+
+  // Record one LLM call in ai_usage (success or failure). Never throws.
+  function track(
+    feature: string | undefined,
+    model: string,
+    startedAt: number,
+    outcome: { usage?: { inputTokens?: number; outputTokens?: number }; error?: unknown },
+  ) {
+    recordAiUsage({
+      feature: feature ?? "unspecified",
+      provider: config.provider,
+      model,
+      inputTokens: outcome.usage?.inputTokens ?? 0,
+      outputTokens: outcome.usage?.outputTokens ?? 0,
+      status: outcome.error === undefined ? "ok" : "error",
+      errorMessage: outcome.error === undefined ? undefined : errorText(outcome.error),
+      durationMs: Date.now() - startedAt,
+    });
   }
 
   async function complete(options: CompleteOptions): Promise<CompleteResult> {
@@ -65,13 +97,22 @@ export function createAiClient(config: AiConfig) {
     const system =
       options.system ?? options.messages.find((m) => m.role === "system")?.content;
 
-    const result = await generateText({
-      model: getModel(options.model),
-      messages: messages as any,
-      system,
-      maxOutputTokens: options.maxTokens ?? 1024,
-      temperature: options.temperature,
-    });
+    const model = resolveModelId(options.model);
+    const startedAt = Date.now();
+    let result;
+    try {
+      result = await generateText({
+        model: getModel(options.model),
+        messages: messages as any,
+        system,
+        maxOutputTokens: options.maxTokens ?? 1024,
+        temperature: options.temperature,
+      });
+    } catch (err) {
+      track(options.feature, model, startedAt, { error: err });
+      throw err;
+    }
+    track(options.feature, model, startedAt, { usage: result.usage });
 
     return {
       content: result.text,
@@ -86,14 +127,16 @@ export function createAiClient(config: AiConfig) {
       options.system ?? options.messages.find((m) => m.role === "system")?.content;
 
     const modelId = options.model ?? config.model;
+    const startedAt = Date.now();
 
     // Extended thinking: only works with Anthropic, requires temperature=1
     // and a Sonnet/Opus model. Build params explicitly to keep TS happy.
     if (options.thinking && config.provider === "anthropic") {
-      const thinkingModel = getModel(
-        modelId?.includes("haiku") ? "claude-sonnet-4-5" : modelId
-      );
-      const result = await (generateObject as any)({
+      const thinkingModelId = modelId?.includes("haiku") ? "claude-sonnet-4-5" : modelId;
+      const thinkingModel = getModel(thinkingModelId);
+      let result: any;
+      try {
+        result = await (generateObject as any)({
         model: thinkingModel,
         messages,
         system,
@@ -109,19 +152,31 @@ export function createAiClient(config: AiConfig) {
             },
           },
         },
-      });
+        });
+      } catch (err) {
+        track(options.feature, resolveModelId(thinkingModelId), startedAt, { error: err });
+        throw err;
+      }
+      track(options.feature, resolveModelId(thinkingModelId), startedAt, { usage: result.usage });
       return result.object;
     }
 
-    const result = await (generateObject as any)({
-      model: getModel(modelId),
-      messages,
-      system,
-      schema: options.schema,
-      schemaName: options.schemaName,
-      maxOutputTokens: options.maxTokens ?? 2048,
-      ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
-    });
+    let result: any;
+    try {
+      result = await (generateObject as any)({
+        model: getModel(modelId),
+        messages,
+        system,
+        schema: options.schema,
+        schemaName: options.schemaName,
+        maxOutputTokens: options.maxTokens ?? 2048,
+        ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
+      });
+    } catch (err) {
+      track(options.feature, resolveModelId(modelId), startedAt, { error: err });
+      throw err;
+    }
+    track(options.feature, resolveModelId(modelId), startedAt, { usage: result.usage });
 
     return result.object;
   }
@@ -136,6 +191,8 @@ export function createAiClient(config: AiConfig) {
     const system =
       options.system ?? options.messages.find((m) => m.role === "system")?.content;
 
+    const model = resolveModelId(options.model);
+    const startedAt = Date.now();
     const result = streamText({
       model: getModel(options.model),
       messages: messages as any,
@@ -148,9 +205,15 @@ export function createAiClient(config: AiConfig) {
         : {}),
     });
 
-    for await (const chunk of result.textStream) {
-      yield chunk;
+    try {
+      for await (const chunk of result.textStream) {
+        yield chunk;
+      }
+    } catch (err) {
+      track(options.feature, model, startedAt, { error: err });
+      throw err;
     }
+    track(options.feature, model, startedAt, { usage: await result.totalUsage });
   }
 
   return { complete, generate, stream, getModel };

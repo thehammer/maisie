@@ -1,5 +1,7 @@
 import { generateText, streamText, stepCountIs } from 'ai'
 import type { AiClient } from '../services/ai'
+import { recordAiUsage, errorText } from '../services/ai-usage'
+import { clip, wellFormed } from '../services/text-safe'
 import type { MemoryStore } from './memory'
 import type { ToolRegistry } from './tool-registry'
 import type { PersonaRouter } from './persona-router'
@@ -54,12 +56,29 @@ export function createAgentLoop(config: {
       const useThinking = classified.tier === 'advise' || classified.tier === 'act'
       const modelId = useThinking ? 'claude-sonnet-4-5' : 'claude-haiku-4-5'
 
-      const result = await generateText({
-        model: config.ai.getModel(modelId),
-        system: systemPrompt,
-        messages: [{ role: 'user', content: userContent }],
-        tools: Object.keys(tools).length > 0 ? tools as any : undefined,
-        stopWhen: stepCountIs(classified.tier === 'act' ? 5 : 2),
+      const startedAt = Date.now()
+      const feature = `event:${classified.tier}`
+      let result
+      try {
+        result = await generateText({
+          model: config.ai.getModel(modelId),
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userContent }],
+          tools: Object.keys(tools).length > 0 ? tools as any : undefined,
+          stopWhen: stepCountIs(classified.tier === 'act' ? 5 : 2),
+        })
+      } catch (err) {
+        recordAiUsage({ feature, provider: 'anthropic', model: modelId, inputTokens: 0, outputTokens: 0, status: 'error', errorMessage: errorText(err), durationMs: Date.now() - startedAt })
+        throw err
+      }
+      recordAiUsage({
+        feature,
+        provider: 'anthropic',
+        model: modelId,
+        inputTokens: result.totalUsage?.inputTokens ?? 0,
+        outputTokens: result.totalUsage?.outputTokens ?? 0,
+        status: 'ok',
+        durationMs: Date.now() - startedAt,
       })
 
       const episode = {
@@ -111,8 +130,10 @@ export function createAgentLoop(config: {
     ]
 
     try {
+      const chatModelId = 'claude-sonnet-4-5'
+      const startedAt = Date.now()
       const result = streamText({
-        model: config.ai.getModel('claude-sonnet-4-5'),
+        model: config.ai.getModel(chatModelId),
         system: systemPrompt + factContext,
         messages,
         tools: Object.keys(tools).length > 0 ? tools as any : undefined,
@@ -120,17 +141,32 @@ export function createAgentLoop(config: {
       })
 
       let fullResponse = ''
-      for await (const chunk of result.textStream) {
-        fullResponse += chunk
-        yield chunk
+      try {
+        for await (const chunk of result.textStream) {
+          fullResponse += chunk
+          yield chunk
+        }
+      } catch (err) {
+        recordAiUsage({ feature: 'chat', provider: 'anthropic', model: chatModelId, inputTokens: 0, outputTokens: 0, status: 'error', errorMessage: errorText(err), durationMs: Date.now() - startedAt })
+        throw err
       }
+      const usage = await result.totalUsage
+      recordAiUsage({
+        feature: 'chat',
+        provider: 'anthropic',
+        model: chatModelId,
+        inputTokens: usage?.inputTokens ?? 0,
+        outputTokens: usage?.outputTokens ?? 0,
+        status: 'ok',
+        durationMs: Date.now() - startedAt,
+      })
 
       await config.memory.logEpisode({
         id: crypto.randomUUID(),
         timestamp: new Date(),
         trigger: 'user_message',
         persona: personaName.toLowerCase(),
-        summary: fullResponse.slice(0, 500),
+        summary: clip(fullResponse, 500),
         toolsUsed: [],
         outcome: 'informed',
       })
@@ -168,7 +204,7 @@ function buildEventContext(
   if (recentEpisodes.length > 0) {
     parts.push(`\nRecent history (last ${recentEpisodes.length} episodes):`)
     recentEpisodes.forEach(e => {
-      parts.push(`- [${e.timestamp.toISOString()}] ${e.summary.slice(0, 100)}`)
+      parts.push(`- [${e.timestamp.toISOString()}] ${clip(e.summary, 100)}`)
     })
   }
 
@@ -176,7 +212,9 @@ function buildEventContext(
     parts.push(`\nKnown facts: ${JSON.stringify(facts)}`)
   }
 
-  return parts.join('\n')
+  // Defense in depth: a lone surrogate anywhere in here makes Anthropic reject
+  // the whole request with HTTP 400 (invalid JSON).
+  return wellFormed(parts.join('\n'))
 }
 
 export type AgentLoop = ReturnType<typeof createAgentLoop>

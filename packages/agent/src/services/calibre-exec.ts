@@ -23,6 +23,23 @@ export function createCalibreExec(config: CalibreExecConfig) {
     return stdout.trim();
   }
 
+  async function containerExec(args: string[]): Promise<string> {
+    const proc = Bun.spawn(
+      ["docker", "exec", config.containerName, ...args],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+
+    const exitCode = await proc.exited;
+    const stdout = await new Response(proc.stdout).text();
+    const stderr = await new Response(proc.stderr).text();
+
+    if (exitCode !== 0) {
+      throw new Error(`containerExec failed (exit ${exitCode}): ${stderr.trim()}`);
+    }
+
+    return stdout.trim();
+  }
+
   return {
     async list(fields: string[] = ["title", "authors", "tags", "series", "identifiers"]): Promise<string> {
       return exec(["list", "--fields", fields.join(","), "--for-machine"]);
@@ -65,15 +82,25 @@ export function createCalibreExec(config: CalibreExecConfig) {
       // Run calibredb add
       const output = await exec(["add", containerTmp]);
 
-      // Clean up temp file in container
-      Bun.spawn(
-        ["docker", "exec", config.containerName, "rm", "-f", containerTmp],
-        { stdout: "pipe", stderr: "pipe" },
-      );
-
       // Parse book ID from output like "Added book ids: 559"
       const idMatch = output.match(/Added book ids?:\s*(\d+)/);
       const bookId = idMatch ? Number(idMatch[1]) : 0;
+
+      // Auto-convert EPUB → AZW3 for Kindle compatibility
+      if (ext.toLowerCase() === ".epub" && bookId > 0) {
+        const azw3Tmp = containerTmp.replace(/\.epub$/i, ".azw3");
+        try {
+          await containerExec(["ebook-convert", containerTmp, azw3Tmp]);
+          await exec(["add_format", String(bookId), azw3Tmp]);
+        } catch (err) {
+          console.warn(`[calibre-exec] AZW3 conversion failed for book ${bookId} (non-fatal): ${err}`);
+        } finally {
+          containerExec(["rm", "-f", azw3Tmp]).catch(() => {});
+        }
+      }
+
+      // Clean up original temp file in container
+      containerExec(["rm", "-f", containerTmp]).catch(() => {});
 
       return { bookId, output };
     },
