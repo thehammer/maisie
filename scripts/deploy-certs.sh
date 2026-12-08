@@ -32,9 +32,17 @@ if [ -n "$UNIFI_SSH_PASSWORD" ]; then
       "$CERT_DIR/fullchain.pem" "root@$UNIFI_HOST:/data/unifi-core/config/${CERT_ID}.crt"
     sshpass -p "$UNIFI_SSH_PASSWORD" scp -o StrictHostKeyChecking=no \
       "$CERT_DIR/privkey.pem" "root@$UNIFI_HOST:/data/unifi-core/config/${CERT_ID}.key"
-    sshpass -p "$UNIFI_SSH_PASSWORD" ssh -o StrictHostKeyChecking=no \
-      root@"$UNIFI_HOST" "unifi-os restart" 2>/dev/null || true
-    echo "  ✓ UDM Pro cert deployed (ID: $CERT_ID)"
+    # `unifi-os restart` does NOT reload nginx (confirmed 2026-08-30 — the
+    # cert files were updated on disk but nginx kept serving the old cert
+    # for months, since it's nginx, not unifi-core, that terminates TLS for
+    # the UDM's web UI at /data/unifi-core/config/http/local-certs.conf).
+    # Reload nginx directly instead so the new cert actually takes effect.
+    if sshpass -p "$UNIFI_SSH_PASSWORD" ssh -o StrictHostKeyChecking=no \
+      root@"$UNIFI_HOST" "nginx -t && nginx -s reload" >/dev/null 2>&1; then
+      echo "  ✓ UDM Pro cert deployed and nginx reloaded (ID: $CERT_ID)"
+    else
+      echo "  ✗ UDM Pro cert files updated but nginx reload failed — cert may not be live, check manually"
+    fi
   else
     echo "  ✗ No custom cert found on UDM — upload one manually first"
   fi

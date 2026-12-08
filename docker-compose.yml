@@ -29,11 +29,18 @@ services:
       - ./data:/app/data
       - ${CERTS_DIR:-${HOME}/certs/config/live/${DOMAIN}}:/app/certs:ro
       - /var/run/docker.sock:/var/run/docker.sock
+      - ${MEDIA_PATH:-/mnt/nas/plex-library}:/mnt/nas/plex-library
       - ${MEDIA_PATH:-/mnt/nas/plex-library}/Audiobooks:/audiobooks
       - ${TRANSMISSION_DATA:-/opt/docker/transmission/data}:/transmission-data
+      - ${PLEX_DB_DIR:-/opt/docker/plex/Library/Application Support/Plex Media Server/Plug-in Support/Databases}:/plex-db
+      - ${PLEX_LOG_DIR:-/opt/docker/plex/Library/Application Support/Plex Media Server/Logs}:/plex-logs:ro
     depends_on:
       - mosquitto
     restart: unless-stopped
+    # Hard cap so a leak OOM-kills this container, not the whole host
+    # (an unbounded leak once took Tokyo down).
+    mem_limit: 3g
+    memswap_limit: 3g
 
   go2rtc:
     image: alexxit/go2rtc
@@ -95,6 +102,22 @@ services:
       - synthetic-hdhr
     restart: unless-stopped
 
+  homekit-protect:
+    build:
+      context: ./packages/homekit-protect
+    # Host network: HAP's mDNS (ciao) advertisement and the iPhone/Apple TV connect to this host's LAN IP directly.
+    network_mode: host
+    env_file: .env
+    volumes:
+      - homekit-protect-data:/data
+      - ./config/homekit-protect.json:/config/homekit-protect.json:ro
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: "3.0"
+    tmpfs:
+      - /tmp:size=256m
+    restart: unless-stopped
+
   audiobookshelf:
     image: ghcr.io/advplyr/audiobookshelf:latest
     ports:
@@ -105,7 +128,18 @@ services:
       - audiobookshelf-metadata:/metadata
     restart: unless-stopped
 
+  adguard:
+    image: adguard/adguardhome:latest
+    network_mode: host   # required to see real client IPs
+    volumes:
+      - adguard-work:/opt/adguardhome/work
+      - adguard-conf:/opt/adguardhome/conf
+    restart: unless-stopped
+
 volumes:
   mosquitto-data:
+  homekit-protect-data:
   audiobookshelf-config:
   audiobookshelf-metadata:
+  adguard-work:
+  adguard-conf:
