@@ -1,0 +1,14 @@
+{
+  "name": "@maisie/ble-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BLE scanning gateway — discovers and controls Bluetooth devices via MQTT",
+  "scripts": {
+    "start": "python3 src/gateway.py",
+    "scan": "python3 src/gateway.py --once"
+  },
+  "maisie": {
+    "runtime": "python",
+    "requires": ["bleak", "paho-mqtt"]
+  }
+}
