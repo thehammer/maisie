@@ -107,7 +107,20 @@ services:
       context: ./packages/homekit-protect
     # Host network: HAP's mDNS (ciao) advertisement and the iPhone/Apple TV connect to this host's LAN IP directly.
     network_mode: host
-    env_file: .env
+    # Only what the bridge reads. It does not get the rest of .env (API keys, NAS/UniFi admin logins, ...).
+    environment:
+      PROTECT_HOST: ${PROTECT_HOST:-}
+      HOMEKIT_PROTECT_USERNAME: ${HOMEKIT_PROTECT_USERNAME:-}
+      HOMEKIT_PROTECT_PASSWORD: ${HOMEKIT_PROTECT_PASSWORD:-}
+      PROTECT_VERIFY_TLS: ${PROTECT_VERIFY_TLS:-false}
+      HOMEKIT_PIN: ${HOMEKIT_PIN:-}
+      HOMEKIT_USERNAME: ${HOMEKIT_USERNAME:-}
+      HOMEKIT_PORT: ${HOMEKIT_PORT:-51830}
+      HOMEKIT_BIND: ${HOMEKIT_BIND:-}
+      HEALTH_PORT: ${HEALTH_PORT:-5057}
+      HOMEKIT_MQTT_PASSWORD: ${HOMEKIT_MQTT_PASSWORD:-}
+      HOMEKIT_MQTT_HOST: ${HOMEKIT_MQTT_HOST:-127.0.0.1}
+      HOMEKIT_MQTT_PORT: ${HOMEKIT_MQTT_PORT:-1883}
     volumes:
       - homekit-protect-data:/data
       - ./config/homekit-protect.json:/config/homekit-protect.json:ro

@@ -19,6 +19,7 @@ LOAD5_MAX=14
 DISK_FREE_MIN_GB=40
 DISK_USED_MAX_PCT=88
 MAISIE_MEM_MAX_MB=2200
+HOMEKIT_MEM_MAX_MB=800   # container limit is 1g; idle target is < 150MB
 SHEPHERD_SCRATCH_MAX_GB=90
 PLEX_WAL_MAX_MB=1500
 BACKUP_MAX_AGE_H=30
@@ -97,6 +98,9 @@ if timeout 30 docker info >/dev/null 2>&1; then
   mm=$(timeout 30 docker stats --no-stream --format '{{.MemUsage}}' maisie-maisie-1 2>/dev/null | awk '{v=$1; if (v ~ /GiB/) {sub(/GiB/,"",v); print int(v*1024)} else {sub(/MiB/,"",v); print int(v)}}')
   if [ -n "${mm:-}" ] && [ "$mm" -gt "$MAISIE_MEM_MAX_MB" ]; then set_result maisie_mem FAIL "maisie using ${mm}MB (leak?)"; else set_result maisie_mem OK "maisie ${mm:-?}MB"; fi
 
+  hm=$(timeout 30 docker stats --no-stream --format '{{.MemUsage}}' maisie-homekit-protect-1 2>/dev/null | awk '{v=$1; if (v ~ /GiB/) {sub(/GiB/,"",v); print int(v*1024)} else {sub(/MiB/,"",v); print int(v)}}')
+  if [ -n "${hm:-}" ] && [ "$hm" -gt "$HOMEKIT_MEM_MAX_MB" ]; then set_result homekit_mem FAIL "homekit-protect using ${hm}MB (leak?)"; else set_result homekit_mem OK "homekit-protect ${hm:-not running}MB"; fi
+
   sc=$(timeout 30 docker exec shepherd sh -c 'du -sm /tmp/shepherd-scratch 2>/dev/null | cut -f1' 2>/dev/null)
   if [ -n "${sc:-}" ] && [ "$sc" -gt $((SHEPHERD_SCRATCH_MAX_GB*1024)) ]; then set_result shepherd_scratch WARN "scratch $((sc/1024))GB"; else set_result shepherd_scratch OK "scratch $(( ${sc:-0}/1024 ))GB"; fi
 else
@@ -106,6 +110,13 @@ fi
 # ── service endpoints ────────────────────────────────────────────
 c=$(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:32400/identity); [ "$c" = 200 ] && set_result plex OK "answering" || set_result plex FAIL "plex http=$c"
 c=$(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/api/health); [ "$c" = 200 ] && set_result maisie OK "answering" || set_result maisie FAIL "maisie http=$c"
+# HomeKit Protect bridge: /health is always 200 while the process lives; "ok" means Protect is connected too.
+# FAIL only when it was not ok on the previous run as well (a UDM or Protect restart heals within a run or two).
+hk=$(curl -s -m 8 http://127.0.0.1:5057/health 2>/dev/null | sed -n 's/^{"status":"\([a-z]*\)".*/\1/p')
+HK_BAD="$STATE_DIR/homekit_protect.bad"
+if [ "$hk" = ok ]; then rm -f "$HK_BAD"; set_result homekit_protect OK "bridge ok"
+elif [ -f "$HK_BAD" ]; then set_result homekit_protect FAIL "bridge status ${hk:-unreachable} for 2+ runs"
+else : > "$HK_BAD"; set_result homekit_protect OK "bridge status ${hk:-unreachable} (first run, watching)"; fi
 PLEXDB="/opt/docker/plex/Library/Application Support/Plex Media Server/Plug-in Support/Databases"
 walmb=$(( ( $(stat -c %s "$PLEXDB"/com.plexapp.plugins.library.db-wal 2>/dev/null || echo 0) + $(stat -c %s "$PLEXDB"/com.plexapp.plugins.library.blobs.db-wal 2>/dev/null || echo 0) ) / 1048576 ))
 [ "$walmb" -gt "$PLEX_WAL_MAX_MB" ] && set_result plex_wal WARN "plex WAL ${walmb}MB (not checkpointing)" || set_result plex_wal OK "plex WAL ${walmb}MB"

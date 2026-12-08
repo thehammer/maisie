@@ -1,7 +1,16 @@
 import { Hono } from "hono";
 import type { Services } from "./types";
 
-export function createProtectRouter(services: Pick<Services, "protect">) {
+export interface HomekitProxyDeps {
+  fetch?: typeof fetch;
+  /** Host the HomeKit bridge's health endpoint is reachable on (defaults to LAN_IP). */
+  host?: string;
+}
+
+const HOMEKIT_HEALTH_PORT = 5057;
+const HOMEKIT_TIMEOUT_MS = 2000;
+
+export function createProtectRouter(services: Pick<Services, "protect">, homekit: HomekitProxyDeps = {}) {
   const router = new Hono();
   const protectHost = process.env.UNIFI_HOST ?? "192.168.1.1";
 
@@ -110,6 +119,21 @@ export function createProtectRouter(services: Pick<Services, "protect">) {
     } catch (err) {
       console.error("[protect] Events error:", err);
       return c.json({ error: String(err) }, 500);
+    }
+  });
+
+  // Read-only view of the native HomeKit bridge (packages/homekit-protect) for the dashboard card.
+  router.get("/protect/homekit", async (c) => {
+    const host = homekit.host ?? process.env.LAN_IP ?? "localhost";
+    const doFetch = homekit.fetch ?? fetch;
+    try {
+      const res = await doFetch(`http://${host}:${HOMEKIT_HEALTH_PORT}/health`, {
+        signal: AbortSignal.timeout(HOMEKIT_TIMEOUT_MS),
+      });
+      if (!res.ok) return c.json({ status: "down" });
+      return c.json(await res.json());
+    } catch {
+      return c.json({ status: "down" });
     }
   });
 
