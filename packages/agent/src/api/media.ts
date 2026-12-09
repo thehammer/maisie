@@ -13,26 +13,8 @@ import { queueFileNow, isNightlyEnabled } from "../skills/maintenance/nightly-ru
 import { runMovieDedup } from "../skills/maintenance/movie-dedup";
 import { createAnthropicClientFromEnv } from "../services/anthropic";
 import { dedupDecisions } from "../services/schema";
+import { arrPathToHost, webhookAuthorized } from "./arr-webhook";
 import type { Services } from "./types";
-
-// Container path → host path translation for *arr webhooks
-// Sonarr mounts: /mnt/nas/plex-library/TV Shows → /tv
-// Radarr mounts: /mnt/nas/plex-library/Movies → /movies
-const ARR_PATH_MAP: Array<{ container: string; host: string }> = [
-  { container: "/tv/",             host: "/mnt/nas/plex-library/TV Shows/" },
-  { container: "/movies/",         host: "/mnt/nas/plex-library/Movies/" },
-  { container: "/media/TV Shows/", host: "/mnt/nas/plex-library/TV Shows/" },
-  { container: "/media/Movies/",   host: "/mnt/nas/plex-library/Movies/" },
-];
-
-function arrPathToHost(containerPath: string): string | null {
-  for (const { container, host } of ARR_PATH_MAP) {
-    if (containerPath.startsWith(container)) {
-      return host + containerPath.slice(container.length);
-    }
-  }
-  return null;
-}
 
 async function handleArrWebhook(label: string, eventType: string, filePath: string | undefined) {
   console.log(`[${label}-webhook] event: ${eventType}`);
@@ -360,7 +342,15 @@ export function createMediaRouter(services: Pick<Services, "db" | "plex" | "rada
   // at priority 0 so it jumps the backlog and is cleaned within seconds of
   // landing in the library — before anyone plays it.
 
+  const webhookSecret = process.env.ARR_WEBHOOK_SECRET || undefined;
+  if (!webhookSecret) {
+    console.warn("[arr-webhook] ARR_WEBHOOK_SECRET is not set: the Sonarr/Radarr webhooks accept requests from anyone on the network");
+  }
+  const webhookAllowed = (c: { req: { header(name: string): string | undefined } }) =>
+    webhookAuthorized(webhookSecret, c.req.header("x-webhook-secret"), c.req.header("authorization"));
+
   router.post("/sonarr/webhook", async (c) => {
+    if (!webhookAllowed(c)) return c.json({ error: "unauthorized" }, 401);
     const body = await c.req.json().catch(() => null);
     if (!body) return c.json({ ok: true });
     try {
@@ -372,6 +362,7 @@ export function createMediaRouter(services: Pick<Services, "db" | "plex" | "rada
   });
 
   router.post("/radarr/webhook", async (c) => {
+    if (!webhookAllowed(c)) return c.json({ error: "unauthorized" }, 401);
     const body = await c.req.json().catch(() => null);
     if (!body) return c.json({ ok: true });
     try {
