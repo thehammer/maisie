@@ -27,7 +27,7 @@ topic read home/printer/status
 topic read home/system/nightly/status
 topic read home/entity/+/invalidated
 
-# The HomeKit Protect bridge (packages/homekit-protect, host network -> 127.0.0.1:1883): publishes its status only.
+# The HomeKit Protect bridge (github.com/thehammer/homekit-protect, host network -> 127.0.0.1:1883): publishes its status only.
 # Tokyo: add its account with `mosquitto_passwd config/mosquitto.passwd homekit` (passwd is gitignored); its password is
 # HOMEKIT_MQTT_PASSWORD in .env.
 user homekit

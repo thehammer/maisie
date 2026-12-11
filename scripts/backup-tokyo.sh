@@ -119,7 +119,7 @@ echo "$LOG_PREFIX Backing up databases..."
 /usr/local/bin/backup-tokyo-databases.sh "$BACKUP_DIR" || echo "$LOG_PREFIX WARNING: database backup reported a problem (see above)"
 
 # ── HomeKit Protect pairings (Docker volume) ──────────────────────────────
-# Losing it means re-pairing "Maisie Protect" and rebuilding every Apple Home room and automation.
+# Losing it means re-pairing the HomeKit bridge and rebuilding every Apple Home room and automation.
 
 HK_DATA=/var/lib/docker/volumes/maisie_homekit-protect-data/_data
 if [ -d "$HK_DATA" ]; then

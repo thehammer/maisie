@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useApi } from "../hooks/useApi";
 
-/** Shape of the bridge's /health report (packages/homekit-protect/src/health.ts), or `{ status: "down" }` when unreachable. */
+/** Shape of the bridge's /health report (homekit-protect's src/health.ts), or `{ status: "down" }` when unreachable. */
 export interface HomekitProtectHealth {
   status: "ok" | "degraded" | "down";
   protect?: { state: string; cooldownSeconds: number };

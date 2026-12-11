@@ -80,10 +80,10 @@ fi
 # Build and restart
 if [ ${#SERVICES[@]} -eq 0 ]; then
   echo "==> Rebuilding all services..."
-  ssh "$TOKYO" "cd ${REMOTE_DIR} && docker compose build && docker compose up -d"
+  ssh "$TOKYO" "cd ${REMOTE_DIR} && docker compose build && docker compose pull --ignore-buildable && docker compose up -d"
 else
   echo "==> Rebuilding: ${SERVICES[*]}..."
-  ssh "$TOKYO" "cd ${REMOTE_DIR} && docker compose build ${SERVICES[*]} && docker compose up -d ${SERVICES[*]}"
+  ssh "$TOKYO" "cd ${REMOTE_DIR} && docker compose build ${SERVICES[*]} && docker compose pull --ignore-buildable ${SERVICES[*]} && docker compose up -d ${SERVICES[*]}"
 fi
 
 # Wait for maisie to be healthy
