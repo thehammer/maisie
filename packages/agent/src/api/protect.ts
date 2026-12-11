@@ -122,7 +122,7 @@ export function createProtectRouter(services: Pick<Services, "protect">, homekit
     }
   });
 
-  // Read-only view of the native HomeKit bridge (packages/homekit-protect) for the dashboard card.
+  // Read-only view of the native HomeKit bridge (github.com/thehammer/homekit-protect) for the dashboard card.
   router.get("/protect/homekit", async (c) => {
     const host = homekit.host ?? process.env.LAN_IP ?? "localhost";
     const doFetch = homekit.fetch ?? fetch;

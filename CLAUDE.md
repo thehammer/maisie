@@ -151,7 +151,7 @@ bun test                           # run all tests
 bun run typecheck                  # tsc --noEmit across all packages
 ./scripts/deploy-tokyo.sh          # deploy all changed services to production
 ./scripts/deploy-tokyo.sh maisie   # deploy only the maisie service
-./scripts/deploy-tokyo.sh homekit-protect   # deploy only the HomeKit bridge
+./scripts/deploy-tokyo.sh homekit-protect   # pull + restart only the HomeKit bridge (image from github.com/thehammer/homekit-protect)
 ./scripts/deploy-tokyo.sh --sync   # rsync only, no rebuild
 ```
 
@@ -171,7 +171,6 @@ These are non-negotiable. Each has a reason.
 | GTX 1050 Ti: max 2 NVENC sessions | Consumer driver limitation; third session fails silently |
 | HEVC 10-bit sources: add `-pix_fmt yuv420p` | GTX 1050 Ti can't encode 10-bit via NVENC |
 | Extended thinking: `temperature=1` required | Anthropic API requirement; only Sonnet/Opus |
-| `packages/homekit-protect` runs on Node 22, not Bun (the only exception) | HAP-NodeJS, ciao, `unifi-protect` all target Node (Bun can't import hap-nodejs); own container, tests via `node --test` |
 
 ---
 
@@ -207,7 +206,7 @@ Production runs on the Maisie host (set `LAN_IP` in `.env`), Ubuntu 24.04, Docke
 The script: rsync → restore `go2rtc.tokyo.yaml` (overwritten by rsync) → docker build → docker up → lineup rebuild.
 
 **Notes:**
-- `./scripts/deploy-tokyo.sh homekit-protect` restarts only the HomeKit Protect bridge. Don't restart it together with `maisie` (both log in to the UDM from Tokyo's IP; the rate limit may be per source IP).
+- The HomeKit Protect bridge is its own project, `github.com/thehammer/homekit-protect`, run from a pinned image (`HOMEKIT_PROTECT_VERSION`, default in `docker-compose.yml`). `./scripts/deploy-tokyo.sh homekit-protect` pulls and restarts only that container. Don't restart it together with `maisie` (both log in to the UDM from Tokyo's IP; the rate limit may be per source IP), and never more than twice per 30 minutes (its login gate). `HOMEKIT_UUID_NAMESPACE` in Tokyo's `.env` is the identity of every HomeKit accessory: it is required and must never change on a paired bridge.
 - The production host has its own `.env` (not synced) with `LAN_IP` set to its LAN IP
 - `config/go2rtc.yaml` contains camera RTSP credentials — gitignored. Deploy script restores from `go2rtc.tokyo.yaml` automatically.
 - `docker-compose.override.yml` on Tokyo adds GPU passthrough and skips TLS cert volume mounts

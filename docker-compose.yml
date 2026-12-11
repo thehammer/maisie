@@ -103,8 +103,8 @@ services:
     restart: unless-stopped
 
   homekit-protect:
-    build:
-      context: ./packages/homekit-protect
+    # Built and published from github.com/thehammer/homekit-protect (tag vX.Y.Z -> ghcr.io image). Bump the pin to upgrade.
+    image: ghcr.io/thehammer/homekit-protect:${HOMEKIT_PROTECT_VERSION:-0.1.0}
     # Host network: HAP's mDNS (ciao) advertisement and the iPhone/Apple TV connect to this host's LAN IP directly.
     network_mode: host
     # Only what the bridge reads. It does not get the rest of .env (API keys, NAS/UniFi admin logins, ...).
@@ -117,6 +117,10 @@ services:
       HOMEKIT_USERNAME: ${HOMEKIT_USERNAME:-}
       HOMEKIT_PORT: ${HOMEKIT_PORT:-51830}
       HOMEKIT_BIND: ${HOMEKIT_BIND:-}
+      HOMEKIT_BRIDGE_NAME: ${HOMEKIT_BRIDGE_NAME:-Protect Bridge}
+      # Identity, not a label: every accessory UUID (and so every room and automation in Home) derives from it. Required on
+      # purpose: falling back to the default on an already-paired bridge would make HomeKit treat all accessories as new.
+      HOMEKIT_UUID_NAMESPACE: ${HOMEKIT_UUID_NAMESPACE:?set HOMEKIT_UUID_NAMESPACE in .env (never change it on a paired bridge)}
       HEALTH_PORT: ${HEALTH_PORT:-5057}
       HOMEKIT_MQTT_PASSWORD: ${HOMEKIT_MQTT_PASSWORD:-}
       HOMEKIT_MQTT_HOST: ${HOMEKIT_MQTT_HOST:-127.0.0.1}
