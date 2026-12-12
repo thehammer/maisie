@@ -101,7 +101,7 @@ Tracing a single event from MQTT arrival to agent response.
    - Current timestamp, day of week
 
 7. Anthropic API call
-   Model: claude-haiku-4-5-20251001
+   Model: claude-haiku-5-5 (inform tier, effort low; advise/act tiers use claude-sonnet-5-5 at effort medium)
    System: Natalie's system prompt (network specialist, thresholds, tone)
    Tools: [get_devices, get_wan_health, get_cameras, block_device,
            unblock_device, mark_device_status]

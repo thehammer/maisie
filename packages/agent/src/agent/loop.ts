@@ -1,6 +1,7 @@
 import { generateText, streamText, stepCountIs } from 'ai'
 import type { AiClient } from '../services/ai'
 import { recordAiUsage, errorText } from '../services/ai-usage'
+import { MODELS } from '../services/models'
 import { clip, wellFormed } from '../services/text-safe'
 import type { MemoryStore } from './memory'
 import type { ToolRegistry } from './tool-registry'
@@ -54,7 +55,7 @@ export function createAgentLoop(config: {
 
     try {
       const useThinking = classified.tier === 'advise' || classified.tier === 'act'
-      const modelId = useThinking ? 'claude-sonnet-4-5' : 'claude-haiku-4-5'
+      const modelId = useThinking ? MODELS.sonnet : MODELS.haiku
 
       const startedAt = Date.now()
       const feature = `event:${classified.tier}`
@@ -66,6 +67,8 @@ export function createAgentLoop(config: {
           messages: [{ role: 'user', content: userContent }],
           tools: Object.keys(tools).length > 0 ? tools as any : undefined,
           stopWhen: stepCountIs(classified.tier === 'act' ? 5 : 2),
+          // Reasoning depth: agentic work at medium, quick inform-tier replies at low.
+          providerOptions: { anthropic: { effort: useThinking ? 'medium' : 'low' } },
         })
       } catch (err) {
         recordAiUsage({ feature, provider: 'anthropic', model: modelId, inputTokens: 0, outputTokens: 0, status: 'error', errorMessage: errorText(err), durationMs: Date.now() - startedAt })
@@ -130,7 +133,7 @@ export function createAgentLoop(config: {
     ]
 
     try {
-      const chatModelId = 'claude-sonnet-4-5'
+      const chatModelId = MODELS.sonnet
       const startedAt = Date.now()
       const result = streamText({
         model: config.ai.getModel(chatModelId),
@@ -138,6 +141,7 @@ export function createAgentLoop(config: {
         messages,
         tools: Object.keys(tools).length > 0 ? tools as any : undefined,
         stopWhen: stepCountIs(5),
+        providerOptions: { anthropic: { effort: 'low' } }, // chat: quick replies, tools still run
       })
 
       let fullResponse = ''

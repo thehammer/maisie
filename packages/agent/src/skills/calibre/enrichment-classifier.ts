@@ -1,4 +1,5 @@
 import type { AiClient } from "../../services/ai";
+import { MODELS } from "../../services/models";
 import { z } from "zod";
 
 const CONTROLLED_TAGS = [
@@ -32,7 +33,7 @@ export async function classifyGenre(
     schema: z.object({ tags: z.array(z.string()).max(5) }),
     schemaName: "GenreClassification",
     feature: "calibre-genre",
-    model: "claude-haiku-4-5",
+    model: MODELS.haiku,
     system: `You classify books into genre tags. Available tags: ${CONTROLLED_TAGS.join(", ")}. Return 1-5 tags that best fit the book.`,
     messages: [
       {
@@ -40,8 +41,8 @@ export async function classifyGenre(
         content: `Title: ${title}\nAuthor: ${authors.join(", ")}${desc}${existing}`,
       },
     ],
-    maxTokens: 100,
-    temperature: 0,
+    maxTokens: 1024, // thinking tokens count against this
+    effort: "low",
   });
 
   return {
@@ -71,7 +72,7 @@ export async function detectSeries(
     }),
     schemaName: "SeriesDetection",
     feature: "calibre-series",
-    model: "claude-haiku-4-5",
+    model: MODELS.haiku,
     system: `You detect if a book belongs to a series. Given a book title and other titles by the same author, determine if the book is part of a series. If yes, return the series name and index. If no, return null for both fields.`,
     messages: [
       {
@@ -79,8 +80,8 @@ export async function detectSeries(
         content: `Book: "${title}" by ${authors.join(", ")}\n\nOther books by this author:\n${otherTitles.slice(0, 20).map((t) => `- ${t}`).join("\n")}`,
       },
     ],
-    maxTokens: 100,
-    temperature: 0,
+    maxTokens: 1024, // thinking tokens count against this
+    effort: "low",
   });
 
   if (result.series) {
@@ -114,7 +115,7 @@ export async function resolveAmbiguousMatch(
     }),
     schemaName: "AmbiguousMatchResolution",
     feature: "calibre-match",
-    model: "claude-sonnet-4-6",
+    model: MODELS.sonnet,
     system: `You match books to the best candidate from search results. index is 0-based. If no good match exists, set index to null.`,
     messages: [
       {
@@ -122,8 +123,8 @@ export async function resolveAmbiguousMatch(
         content: `Looking for: "${title}" by ${authors.join(", ")}\n\nCandidates:\n${candidates.map((c, i) => `${i}. "${c.title}" by ${c.authors}${c.description ? ` — ${c.description.slice(0, 100)}` : ""}`).join("\n")}`,
       },
     ],
-    maxTokens: 200,
-    temperature: 0,
+    maxTokens: 1024,
+    effort: "low",
   });
 
   if (result.index !== null && typeof result.index === "number") {

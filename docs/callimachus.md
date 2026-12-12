@@ -114,7 +114,7 @@ calli index <corpus_id> --pass=chunk,extract_structure
 calli index <corpus_id> --from-chunk=<sha256>
 
 # Use a different model
-calli index <corpus_id> --model=claude-opus-4-20250514
+calli index <corpus_id> --model=claude-opus-5-5
 ```
 
 **Environment variables:**

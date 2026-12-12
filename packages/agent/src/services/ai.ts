@@ -3,6 +3,8 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 import { recordAiUsage, errorText } from "./ai-usage";
+import { MODELS } from "./models";
+import type { Effort } from "./models";
 
 type Provider = "anthropic" | "openai" | "ollama";
 
@@ -11,6 +13,8 @@ interface AiConfig {
   apiKey?: string;
   model?: string;
   baseURL?: string; // for ollama
+  /** Fetch override, so tests can observe the request body without a network. */
+  fetch?: typeof fetch;
 }
 
 interface Message {
@@ -22,8 +26,11 @@ interface CompleteOptions {
   messages: Message[];
   system?: string;
   maxTokens?: number;
+  /** Ignored for Anthropic: the 5.x models reject temperature. Still honoured for OpenAI and Ollama. */
   temperature?: number;
   model?: string;
+  /** Anthropic only: how much the model thinks. Defaults to "low" for complete/generate. */
+  effort?: Effort;
   /** Which Maisie feature is making the call — recorded in ai_usage. */
   feature?: string;
 }
@@ -37,13 +44,13 @@ interface CompleteResult {
 interface GenerateOptions<T> extends CompleteOptions {
   schema: z.ZodSchema<T>;
   schemaName?: string;
+  /** Anthropic only: adaptive thinking on a Sonnet-class model (a Haiku model is promoted to Sonnet). Effort defaults to "medium". */
   thinking?: boolean;
-  thinkingBudget?: number;
 }
 
 export function createAiClient(config: AiConfig) {
   const DEFAULT_MODELS: Record<Provider, string> = {
-    anthropic: "claude-haiku-4-5",
+    anthropic: MODELS.haiku,
     openai: "gpt-4o-mini",
     ollama: "llama3",
   };
@@ -56,7 +63,7 @@ export function createAiClient(config: AiConfig) {
     const modelId = resolveModelId(modelOverride);
 
     if (config.provider === "anthropic") {
-      const anthropic = createAnthropic({ apiKey: config.apiKey });
+      const anthropic = createAnthropic({ apiKey: config.apiKey, ...(config.fetch ? { fetch: config.fetch } : {}) });
       return anthropic(modelId);
     }
 
@@ -92,6 +99,24 @@ export function createAiClient(config: AiConfig) {
     });
   }
 
+  const isAnthropic = config.provider === "anthropic";
+
+  /** Anthropic-only request options; empty for other providers so they see exactly what they saw before. */
+  function anthropicOptions(extra: { effort?: Effort; structured?: boolean; adaptiveThinking?: boolean }) {
+    if (!isAnthropic) return {};
+    return {
+      providerOptions: {
+        anthropic: {
+          ...(extra.effort ? { effort: extra.effort } : {}),
+          // The provider only knows model IDs up to 4.6 and would otherwise fall back to a forced JSON tool call, which
+          // the 5.x models reject. outputFormat uses output_config.format.
+          ...(extra.structured ? { structuredOutputMode: "outputFormat" } : {}),
+          ...(extra.adaptiveThinking ? { thinking: { type: "adaptive" } } : {}),
+        },
+      },
+    };
+  }
+
   async function complete(options: CompleteOptions): Promise<CompleteResult> {
     const messages = options.messages.filter((m) => m.role !== "system");
     const system =
@@ -106,7 +131,8 @@ export function createAiClient(config: AiConfig) {
         messages: messages as any,
         system,
         maxOutputTokens: options.maxTokens ?? 1024,
-        temperature: options.temperature,
+        ...(isAnthropic ? {} : { temperature: options.temperature }),
+        ...anthropicOptions({ effort: options.effort ?? "low" }),
       });
     } catch (err) {
       track(options.feature, model, startedAt, { error: err });
@@ -129,29 +155,21 @@ export function createAiClient(config: AiConfig) {
     const modelId = options.model ?? config.model;
     const startedAt = Date.now();
 
-    // Extended thinking: only works with Anthropic, requires temperature=1
-    // and a Sonnet/Opus model. Build params explicitly to keep TS happy.
-    if (options.thinking && config.provider === "anthropic") {
-      const thinkingModelId = modelId?.includes("haiku") ? "claude-sonnet-4-5" : modelId;
+    // Extended thinking: Anthropic only. Adaptive thinking on a Sonnet-class model; how hard it thinks is the effort level
+    // (there is no thinking budget and no temperature on the 5.x models).
+    if (options.thinking && isAnthropic) {
+      const thinkingModelId = !modelId || modelId.includes("haiku") ? MODELS.sonnet : modelId;
       const thinkingModel = getModel(thinkingModelId);
       let result: any;
       try {
         result = await (generateObject as any)({
-        model: thinkingModel,
-        messages,
-        system,
-        schema: options.schema,
-        schemaName: options.schemaName,
-        maxOutputTokens: options.maxTokens ?? 2048,
-        temperature: 1,
-        providerOptions: {
-          anthropic: {
-            thinking: {
-              type: "enabled",
-              budgetTokens: options.thinkingBudget ?? 8000,
-            },
-          },
-        },
+          model: thinkingModel,
+          messages,
+          system,
+          schema: options.schema,
+          schemaName: options.schemaName,
+          maxOutputTokens: options.maxTokens ?? 2048,
+          ...anthropicOptions({ effort: options.effort ?? "medium", structured: true, adaptiveThinking: true }),
         });
       } catch (err) {
         track(options.feature, resolveModelId(thinkingModelId), startedAt, { error: err });
@@ -170,7 +188,8 @@ export function createAiClient(config: AiConfig) {
         schema: options.schema,
         schemaName: options.schemaName,
         maxOutputTokens: options.maxTokens ?? 2048,
-        ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
+        ...(!isAnthropic && options.temperature !== undefined ? { temperature: options.temperature } : {}),
+        ...anthropicOptions({ effort: options.effort ?? "low", structured: true }),
       });
     } catch (err) {
       track(options.feature, resolveModelId(modelId), startedAt, { error: err });
@@ -198,7 +217,8 @@ export function createAiClient(config: AiConfig) {
       messages: messages as any,
       system,
       maxOutputTokens: options.maxTokens,
-      temperature: options.temperature,
+      ...(isAnthropic ? {} : { temperature: options.temperature }),
+      ...anthropicOptions({ effort: options.effort }),
       tools: options.tools as any,
       ...(options.maxSteps !== undefined
         ? { stopWhen: stepCountIs(options.maxSteps) }

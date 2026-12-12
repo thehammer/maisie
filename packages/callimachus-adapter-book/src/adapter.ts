@@ -40,6 +40,9 @@ import type { EpubHandle } from './epub'
 import { chapterPath, scenePath, parsePath } from './path'
 import { buildExtractPrompt, buildSummarizePrompt } from './prompts'
 
+/** Model the book adapter asks Callimachus's LLM client for. Exact ID, no date suffix. */
+const BOOK_MODEL = 'claude-sonnet-5-5'
+
 // ---------------------------------------------------------------------------
 // BookAdapter options
 // ---------------------------------------------------------------------------
@@ -220,7 +223,7 @@ export class BookAdapter implements SourceAdapter {
     }
 
     const prompt = buildExtractPrompt(chunk)
-    const raw = await llm.complete(prompt, { model: 'claude-sonnet-4', max_tokens: 1500 })
+    const raw = await llm.complete(prompt, { model: BOOK_MODEL, max_tokens: 4096 })
 
     let parsed: unknown
     try {
@@ -256,7 +259,7 @@ export class BookAdapter implements SourceAdapter {
 
   async summarize(chunk: Chunk, llm: LlmClient, depth: string): Promise<Summary> {
     const prompt = buildSummarizePrompt(chunk, { depth })
-    const text = await llm.complete(prompt, { model: 'claude-sonnet-4', max_tokens: 800 })
+    const text = await llm.complete(prompt, { model: BOOK_MODEL, max_tokens: 2048 })
 
     return {
       id: hashChunk(text),
@@ -265,7 +268,7 @@ export class BookAdapter implements SourceAdapter {
       target_id: chunk.id,
       depth,
       text: text.trim(),
-      model: 'claude-sonnet-4',
+      model: BOOK_MODEL,
       generated_at: new Date(),
     }
   }

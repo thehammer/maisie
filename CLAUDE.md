@@ -170,7 +170,7 @@ These are non-negotiable. Each has a reason.
 | go2rtc: camera streams only | Crashes on MPEG-TS — only safe for WebRTC/MSE |
 | GTX 1050 Ti: max 2 NVENC sessions | Consumer driver limitation; third session fails silently |
 | HEVC 10-bit sources: add `-pix_fmt yuv420p` | GTX 1050 Ti can't encode 10-bit via NVENC |
-| Extended thinking: `temperature=1` required | Anthropic API requirement; only Sonnet/Opus |
+| Claude 5.x calls: no `temperature` / `top_p` / `top_k`, no `budget_tokens`, no forced `tool_choice` | The 5.x models reject them with a 400. Use adaptive thinking + `effort`, and structured output (`output_config.format`) instead of a forced JSON tool. Thinking tokens count against `max_tokens`. Model IDs live in `packages/agent/src/services/models.ts` (exact IDs, no date suffix) |
 
 ---
 
