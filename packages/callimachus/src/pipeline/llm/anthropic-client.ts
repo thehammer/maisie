@@ -1,11 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { LlmClient } from '../../adapter/contract'
 
-// Pricing constants for claude-sonnet-4-20250514 (update when rates change)
+// Pricing constants for claude-sonnet-5-5 (update when rates change)
 const PRICING = {
-  input_per_million: 3.0,
-  output_per_million: 15.0,
+  input_per_million: 2.0,
+  output_per_million: 10.0,
 } as const
+
+/** The model Callimachus indexes with unless a caller names another. Exact ID, no date suffix. */
+export const DEFAULT_MODEL = 'claude-sonnet-5-5'
 
 export interface AnthropicLlmClientOptions {
   model?: string
@@ -35,7 +38,7 @@ export class AnthropicLlmClient implements LlmClient {
       )
     }
     this.client = new Anthropic({ apiKey, ...(opts.fetch ? { fetch: opts.fetch } : {}) })
-    this.defaultModel = opts.model ?? 'claude-sonnet-4-20250514'
+    this.defaultModel = opts.model ?? DEFAULT_MODEL
   }
 
   async complete(
@@ -43,12 +46,16 @@ export class AnthropicLlmClient implements LlmClient {
     opts?: { model?: string; max_tokens?: number; chunk_id?: string },
   ): Promise<string> {
     const model = opts?.model ?? this.defaultModel
-    const max_tokens = opts?.max_tokens ?? 1500
+    // Adaptive thinking is on by default on this model and thinking tokens count against max_tokens, so the default leaves
+    // room for reasoning as well as the answer.
+    const max_tokens = opts?.max_tokens ?? 4096
 
     const attempt = async (): Promise<Anthropic.Message> => {
       return this.client.messages.create({
         model,
         max_tokens,
+        // Extraction and summarisation need little deliberation: low effort keeps latency and cost down.
+        output_config: { effort: 'low' },
         messages: [{ role: 'user', content: prompt }],
       })
     }

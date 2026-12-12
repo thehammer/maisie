@@ -18,7 +18,7 @@ function makeAnthropicResponse(text: string, inputTokens = 10, outputTokens = 20
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     content: [{ type: 'text', text }],
     stop_reason: 'end_turn',
     stop_sequence: null,
@@ -95,7 +95,7 @@ describe('AnthropicLlmClient — complete()', () => {
     expect(client.getUsage().cost_usd).toBe(0)
   })
 
-  it('uses claude-sonnet-4-20250514 as default model', async () => {
+  it('uses claude-sonnet-5-5 as the default model, at low effort, with no sampling parameters', async () => {
     let capturedBody: Record<string, unknown> | null = null
     const capturingFetch: typeof globalThis.fetch = async (_input, init) => {
       capturedBody = JSON.parse((init?.body as string) ?? '{}') as Record<string, unknown>
@@ -108,7 +108,31 @@ describe('AnthropicLlmClient — complete()', () => {
     const client = new AnthropicLlmClient({ apiKey: TEST_API_KEY, fetch: capturingFetch })
     await client.complete('hello')
 
-    expect(capturedBody?.model).toBe('claude-sonnet-4-20250514')
+    expect(capturedBody?.model).toBe('claude-sonnet-5-5')
+    expect(capturedBody?.output_config).toEqual({ effort: 'low' })
+    // thinking tokens count against max_tokens, so the default leaves room for them
+    expect(capturedBody?.max_tokens).toBe(4096)
+    // the 5.x models reject these
+    expect(capturedBody).not.toHaveProperty('temperature')
+    expect(capturedBody).not.toHaveProperty('top_p')
+    expect(capturedBody).not.toHaveProperty('top_k')
+    expect(capturedBody).not.toHaveProperty('tool_choice')
+  })
+
+  it('returns the text block when the reply begins with a thinking block', async () => {
+    const fetchWithThinking: typeof globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          ...makeAnthropicResponse('unused'),
+          content: [
+            { type: 'thinking', thinking: '', signature: 'sig' },
+            { type: 'text', text: '{"entities":[]}' },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )
+    const client = new AnthropicLlmClient({ apiKey: TEST_API_KEY, fetch: fetchWithThinking })
+    expect(await client.complete('hello')).toBe('{"entities":[]}')
   })
 })
 

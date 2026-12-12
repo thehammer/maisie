@@ -239,7 +239,7 @@ describe('BookAdapter.summarize', () => {
     expect(summary.target_id).toBe(scene.id)
     expect(summary.depth).toBe('scene')
     expect(summary.text).toContain('Vance')
-    expect(summary.model).toBe('claude-sonnet-4')
+    expect(summary.model).toBe('claude-sonnet-5-5')
   })
 })
 
