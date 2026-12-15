@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach } from 'bun:test'
-import { createEventRouter, topicMatches } from '../event-router'
+import { createEventRouter, parseEnabledTiers, topicMatches } from '../event-router'
 import type { MaisiePlugin } from '@maisie/shared'
 
 const mockPlugin: MaisiePlugin = {
@@ -126,5 +126,50 @@ describe('topicMatches', () => {
 
   test('topic longer than pattern does not match (without wildcard)', () => {
     expect(topicMatches('home/network/devices', 'home/network/devices/new')).toBe(false)
+  })
+})
+
+describe('AI_EVENT_TIERS', () => {
+  test('parseEnabledTiers: unset or empty enables every tier', () => {
+    expect([...parseEnabledTiers(undefined)].sort()).toEqual(['act', 'advise', 'inform'])
+    expect([...parseEnabledTiers('')].sort()).toEqual(['act', 'advise', 'inform'])
+    expect([...parseEnabledTiers('   ')].sort()).toEqual(['act', 'advise', 'inform'])
+  })
+
+  test('parseEnabledTiers: a list enables just those tiers, ignoring case and spaces', () => {
+    expect([...parseEnabledTiers('advise, ACT')].sort()).toEqual(['act', 'advise'])
+    expect([...parseEnabledTiers('inform')]).toEqual(['inform'])
+  })
+
+  test('parseEnabledTiers: none disables everything; only an explicit "none" does', () => {
+    expect(parseEnabledTiers('none').size).toBe(0)
+    expect(parseEnabledTiers('NONE').size).toBe(0)
+  })
+
+  test('parseEnabledTiers: unknown names are reported and never widen or narrow beyond what was named', () => {
+    const warnings: string[] = []
+    const tiers = parseEnabledTiers('advise,infrom', (m) => warnings.push(m))
+    expect([...tiers]).toEqual(['advise'])
+    expect(warnings.join('\n')).toContain('infrom')
+  })
+
+  test('a disabled tier is never classified, so the model is never called for it', () => {
+    const router = createEventRouter([mockPlugin], { enabledTiers: parseEnabledTiers('advise,act') })
+    expect(router.classify('home/network/devices/missing')).toBeNull() // inform: switched off
+    expect(router.classify('home/network/devices/new')?.tier).toBe('advise') // advise: still on
+  })
+
+  test('a disabled tier does not start a cooldown for later use', () => {
+    const router = createEventRouter([mockPlugin], { enabledTiers: new Set(['advise']) })
+    expect(router.classify('home/network/devices/missing')).toBeNull()
+    expect(router.classify('home/network/devices/missing')).toBeNull()
+    const open = createEventRouter([mockPlugin])
+    expect(open.classify('home/network/devices/missing')?.tier).toBe('inform') // default: all tiers
+  })
+
+  test('with none, nothing reaches the model', () => {
+    const router = createEventRouter([mockPlugin], { enabledTiers: parseEnabledTiers('none') })
+    expect(router.classify('home/network/devices/new')).toBeNull()
+    expect(router.classify('home/network/devices/missing')).toBeNull()
   })
 })

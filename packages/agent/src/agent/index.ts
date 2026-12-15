@@ -3,7 +3,7 @@ import type { AiClient } from '../services/ai'
 import type { BunSQLiteDatabase } from 'drizzle-orm/bun-sqlite'
 import { createMemoryStore } from './memory'
 import { createToolRegistry } from './tool-registry'
-import { createEventRouter } from './event-router'
+import { createEventRouter, parseEnabledTiers } from './event-router'
 import { createPersonaRouter } from './persona-router'
 import { createAgentLoop } from './loop'
 import { createDerivedEntityStore } from '@maisie/plugin-core/src/derived-entity-store'
@@ -34,7 +34,7 @@ export function createAgent(config: AgentConfig) {
   const proposalDeps = { proposalStore }
 
   const toolRegistry = createToolRegistry(config.plugins, authoringDeps, memory, proposalDeps)
-  const eventRouter = createEventRouter(config.plugins)
+  const eventRouter = createEventRouter(config.plugins, { enabledTiers: parseEnabledTiers(process.env.AI_EVENT_TIERS) })
   const personaRouter = createPersonaRouter(config.plugins)
 
   const loop = createAgentLoop({
@@ -51,6 +51,7 @@ export function createAgent(config: AgentConfig) {
     })
     console.log('[agent] Maisie agent runtime started')
     console.log(`[agent] Monitoring ${eventRouter.rules.length} event types from ${config.plugins.length} plugins`)
+    console.log(`[agent] AI reacts to event tiers: ${[...eventRouter.enabledTiers].join(', ') || 'none'} (AI_EVENT_TIERS)`)
     console.log(`[agent] ${personaRouter.personas.length} personas active: ${personaRouter.personas.map(p => p.persona.name).join(', ')}`)
   }
 
