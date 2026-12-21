@@ -104,7 +104,7 @@ services:
 
   homekit-protect:
     # Built and published from github.com/thehammer/homekit-protect (tag vX.Y.Z -> ghcr.io image). Bump the pin to upgrade.
-    image: ghcr.io/thehammer/homekit-protect:${HOMEKIT_PROTECT_VERSION:-0.1.0}
+    image: ghcr.io/thehammer/homekit-protect:${HOMEKIT_PROTECT_VERSION:-0.1.4}
     # Host network: HAP's mDNS (ciao) advertisement and the iPhone/Apple TV connect to this host's LAN IP directly.
     network_mode: host
     # Only what the bridge reads. It does not get the rest of .env (API keys, NAS/UniFi admin logins, ...).
