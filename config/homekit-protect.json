@@ -4,43 +4,54 @@
   "cameras": {
     "Loft": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Hiro’s Room": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Garage": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Front Door": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true,
+      "padToRequestedSize": true
     },
     "Front Yard": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Basement": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Gathering Room": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "Back Yard": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "East Side": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     },
     "West Side": {
       "recordingSwitches": true,
-      "statusLightSwitch": true
+      "statusLightSwitch": true,
+      "mainProfileOnly": true
     }
   }
 }
