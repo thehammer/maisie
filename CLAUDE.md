@@ -220,3 +220,9 @@ The script: rsync → restore `go2rtc.tokyo.yaml` (overwritten by rsync) → doc
 - `docs/architecture.md` — system deep-dive
 - `docs/building-a-plugin.md` — plugin authoring guide
 - `docs/agent.md` — agent runtime and persona system
+
+---
+
+## File Search Scope
+
+When searching for files, **always scope to the project directory** (`/Users/hammer/Software Development/Open Source/maisie/` or relative paths within it). Do not search `~/`, `~`, or any parent directory. Do not traverse `~/Music`, `~/Pictures`, `~/Documents`, `~/Downloads`, or other home subdirectories — macOS will prompt for access and you won't find project files there anyway.

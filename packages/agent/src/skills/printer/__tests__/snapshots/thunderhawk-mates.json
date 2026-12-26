@@ -1,0 +1,109 @@
+{
+  "filePath": "/Volumes/Shared/3D Printing/model-pinakes/thunderhawk.3mf",
+  "capturedAt": "2026-06-01T21:41:18.171Z",
+  "partCount": 7,
+  "interfaceCount": 10,
+  "openGapCount": 6,
+  "interfaces": [
+    {
+      "partA": "object_1",
+      "partB": "object_2",
+      "interfaceAxis": "x",
+      "axialGap": 0,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 21,
+      "faceCountA": 4681,
+      "faceCountB": 3673
+    },
+    {
+      "partA": "object_1",
+      "partB": "object_3",
+      "interfaceAxis": "x",
+      "axialGap": 0.03,
+      "gapType": "closed",
+      "maxGapMm": 0,
+      "faceCountA": 1102,
+      "faceCountB": 1626
+    },
+    {
+      "partA": "object_1",
+      "partB": "object_4",
+      "interfaceAxis": "z",
+      "axialGap": 0,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 47,
+      "faceCountA": 4143,
+      "faceCountB": 2353
+    },
+    {
+      "partA": "object_1",
+      "partB": "object_6",
+      "interfaceAxis": "z",
+      "axialGap": 0.03,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 22,
+      "faceCountA": 4143,
+      "faceCountB": 3589
+    },
+    {
+      "partA": "object_2",
+      "partB": "object_4",
+      "interfaceAxis": "z",
+      "axialGap": -0.08,
+      "gapType": "closed",
+      "maxGapMm": 0,
+      "faceCountA": 4855,
+      "faceCountB": 2353
+    },
+    {
+      "partA": "object_2",
+      "partB": "object_6",
+      "interfaceAxis": "z",
+      "axialGap": -0.05,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 47,
+      "faceCountA": 4855,
+      "faceCountB": 3589
+    },
+    {
+      "partA": "object_3",
+      "partB": "object_4",
+      "interfaceAxis": "z",
+      "axialGap": 0.2,
+      "gapType": "closed",
+      "maxGapMm": 0,
+      "faceCountA": 767,
+      "faceCountB": 2353
+    },
+    {
+      "partA": "object_3",
+      "partB": "object_6",
+      "interfaceAxis": "z",
+      "axialGap": 0.23,
+      "gapType": "closed",
+      "maxGapMm": 0,
+      "faceCountA": 767,
+      "faceCountB": 3589
+    },
+    {
+      "partA": "object_4",
+      "partB": "object_5",
+      "interfaceAxis": "x",
+      "axialGap": -0.29,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 66,
+      "faceCountA": 2052,
+      "faceCountB": 1181
+    },
+    {
+      "partA": "object_4",
+      "partB": "object_6",
+      "interfaceAxis": "x",
+      "axialGap": 0,
+      "gapType": "coverage-mismatch",
+      "maxGapMm": 57,
+      "faceCountA": 126,
+      "faceCountB": 145
+    }
+  ]
+}
