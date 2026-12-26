@@ -76,11 +76,12 @@ app.get("/stream", (c) => {
   const offset = Number(c.req.query("offset") || "0");
   const id = c.req.query("id") || `stream-${Date.now()}`;
   const channel = c.req.query("channel");
+  const ptsOffset = c.req.query("pts_offset") ? Number(c.req.query("pts_offset")) : undefined;
 
   if (!file) return c.body("file parameter required", 400);
 
   try {
-    const { body, cleanup } = startStream(file, offset, id, channel || undefined);
+    const { body, cleanup } = startStream(file, offset, id, channel || undefined, ptsOffset);
     c.req.raw.signal.addEventListener("abort", cleanup);
     return new Response(body, {
       headers: {
@@ -122,6 +123,10 @@ Bun.serve({
   port: PORT,
   hostname: "0.0.0.0",
   fetch: app.fetch,
+  // Streams are long-lived; default 10s idleTimeout kills ffmpeg startup
+  // (HEVC NVENC init can take 1-2s, and back-pressure from a stalled consumer
+  // looks "idle" to Bun until the next write fails).
+  idleTimeout: 255,
 });
 
 console.log(`tokyo-streamer listening on port ${PORT}`);
